@@ -1,0 +1,88 @@
+name: Compare three Windows archivers
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  archives:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install the published wheel
+        shell: pwsh
+        run: |
+          'pathmatrix==0.1.0rc1 --hash=sha256:efbdac6355c9954aeec6eb0ea20a76677527dc9a7ea58f8757fb82318d757664' |
+            Set-Content -Encoding ascii requirements.txt
+          python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements.txt
+      - name: Run 14 cases twice for each archiver
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $cmakeVersion = cmake --version
+          if ($LASTEXITCODE -ne 0) { throw 'CMake is required' }
+          $cmakeVersion[0]
+          @'
+          version = 1
+          values = ["report", "my report", "café", "отчёт", "你好", "test_🎬", "Ā"]
+          timeout = 15
+
+          [[scenarios]]
+          name = "tar"
+          program = "tar"
+          args = ["-c", "-f", "{output}", "sample.txt"]
+          suffix = ".tar"
+          check = "tar"
+          fixture = true
+
+          [[scenarios]]
+          name = "python-tarfile"
+          program = "python"
+          args = ["-I", "-B", "-m", "tarfile", "-c", "{output}", "sample.txt"]
+          suffix = ".tar"
+          check = "tar"
+          fixture = true
+
+          [[scenarios]]
+          name = "cmake-tar"
+          program = "cmake"
+          args = ["-E", "tar", "cf", "{output}", "--format=gnutar", "sample.txt"]
+          suffix = ".tar"
+          check = "tar"
+          fixture = true
+          '@ | Set-Content -Encoding utf8 archives.toml
+
+          python -m pathmatrix run archives.toml --repeat 2 --report observations.json
+          $code = $LASTEXITCODE
+          if ($code -notin 0,1) { throw "Unreliable observations (exit $code)" }
+
+          # This is an ordinary run export. Custom scenario names are redacted.
+          $report = Get-Content -Raw observations.json | ConvertFrom-Json
+          $names = [ordered]@{'tar'='Windows tar'; 'scenario-2'='Python tarfile'; 'scenario-3'='CMake -E tar'}
+          $summary = @(
+            '### Windows archive checks'
+            "Windows $($report.environment.os_version), system ACP $($report.environment.system_ansi_code_page), Python $($report.environment.python), tar $($report.program_versions.tar), $($cmakeVersion[0])"
+            ''
+            '| Command | Passed | Wrong name | Other failures |'
+            '| --- | ---: | ---: | ---: |'
+          )
+          foreach ($key in $names.Keys) {
+            $rows = @($report.results | Where-Object filter -eq $key)
+            if ($rows.Count -ne 28) { throw "Incomplete matrix for $key" }
+            $passed = @($rows | Where-Object status -eq 'PASS').Count
+            $wrong = @($rows | Where-Object reason -eq 'wrong_name').Count
+            $summary += "| $($names[$key]) | $passed | $wrong | $(28 - $passed - $wrong) |"
+          }
+          $summary += '', 'An observed filename mismatch is recorded without blocking the build. Inspect the case log above.'
+          $summary
+          $summary | Add-Content -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          exit 0

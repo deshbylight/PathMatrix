@@ -64,7 +64,7 @@ def main():
     fields = {"status": status, "exit-code": code, "report-written": str(written).lower()}
     fields.update({key.replace("_", "-"): summary.get(key, "") for key in COUNTS})
     if summary:
-        detail = " · ".join(f"{key.replace('_', ' ').capitalize()} {summary[key]}" for key in COUNTS)
+        detail = " | ".join(f"{key.replace('_', ' ').capitalize()} {summary[key]}" for key in COUNTS)
     else:
         detail = result["error"]
     print(f"PathMatrix {status} | {detail}")

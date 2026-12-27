@@ -51,7 +51,8 @@ runs:
   steps:
     - name: Check PathMatrix regressions
       id: gate
-      shell: pwsh
+      # Use -File so PowerShell preserves exit 2 instead of mapping it to 1.
+      shell: pwsh -NoLogo -NoProfile -NonInteractive -File {0}
       env:
         PM_SCENARIO: ${{ inputs.scenario }}
         PM_BASELINE: ${{ inputs.baseline }}

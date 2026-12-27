@@ -1,0 +1,296 @@
+{
+  "version": "0.1.1",
+  "node": "v24.19.0",
+  "matrix_ms": 2531,
+  "seeded": 4,
+  "same_tree_after_invalid_content": true,
+  "seeded_rename": {
+    "flagged": true,
+    "events": [
+      "missing",
+      "appeared"
+    ]
+  },
+  "results": [
+    {
+      "run": 1,
+      "changed": "output_filename",
+      "value": "report",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "output_filename",
+      "value": "my report",
+      "expected_file": "my report.tar",
+      "actual_file": "my report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "output_filename",
+      "value": "café",
+      "expected_file": "café.tar",
+      "actual_file": "cafe.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "output_filename",
+      "value": "отчёт",
+      "expected_file": "отчёт.tar",
+      "actual_file": "отчёт.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "output_filename",
+      "value": "你好",
+      "expected_file": "你好.tar",
+      "actual_file": null,
+      "exit_code": 1,
+      "flagged": true,
+      "appeared": 2
+    },
+    {
+      "run": 1,
+      "changed": "output_filename",
+      "value": "test_🎬",
+      "expected_file": "test_🎬.tar",
+      "actual_file": null,
+      "exit_code": 1,
+      "flagged": true,
+      "appeared": 2
+    },
+    {
+      "run": 1,
+      "changed": "output_filename",
+      "value": "Ā",
+      "expected_file": "Ā.tar",
+      "actual_file": "A.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "working_directory",
+      "value": "report",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "working_directory",
+      "value": "my report",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "working_directory",
+      "value": "café",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "working_directory",
+      "value": "отчёт",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "working_directory",
+      "value": "你好",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "working_directory",
+      "value": "test_🎬",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 1,
+      "changed": "working_directory",
+      "value": "Ā",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "output_filename",
+      "value": "report",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "output_filename",
+      "value": "my report",
+      "expected_file": "my report.tar",
+      "actual_file": "my report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "output_filename",
+      "value": "café",
+      "expected_file": "café.tar",
+      "actual_file": "cafe.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "output_filename",
+      "value": "отчёт",
+      "expected_file": "отчёт.tar",
+      "actual_file": "отчёт.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "output_filename",
+      "value": "你好",
+      "expected_file": "你好.tar",
+      "actual_file": null,
+      "exit_code": 1,
+      "flagged": true,
+      "appeared": 2
+    },
+    {
+      "run": 2,
+      "changed": "output_filename",
+      "value": "test_🎬",
+      "expected_file": "test_🎬.tar",
+      "actual_file": null,
+      "exit_code": 1,
+      "flagged": true,
+      "appeared": 2
+    },
+    {
+      "run": 2,
+      "changed": "output_filename",
+      "value": "Ā",
+      "expected_file": "Ā.tar",
+      "actual_file": "A.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "working_directory",
+      "value": "report",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "working_directory",
+      "value": "my report",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "working_directory",
+      "value": "café",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "working_directory",
+      "value": "отчёт",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "working_directory",
+      "value": "你好",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "working_directory",
+      "value": "test_🎬",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    },
+    {
+      "run": 2,
+      "changed": "working_directory",
+      "value": "Ā",
+      "expected_file": "report.tar",
+      "actual_file": "report.tar",
+      "exit_code": 0,
+      "flagged": true,
+      "appeared": 3
+    }
+  ]
+}

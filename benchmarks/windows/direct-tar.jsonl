@@ -1,0 +1,28 @@
+{"run": 1, "changed": "output_filename", "value": "report", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "output_filename", "value": "my report", "expected_file": "my report.tar", "actual_file": "my report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "output_filename", "value": "caf\u00e9", "expected_file": "caf\u00e9.tar", "actual_file": "cafe.tar", "exit_code": 0, "exact_name": false, "content_ok": true}
+{"run": 1, "changed": "output_filename", "value": "\u043e\u0442\u0447\u0451\u0442", "expected_file": "\u043e\u0442\u0447\u0451\u0442.tar", "actual_file": "\u043e\u0442\u0447\u0451\u0442.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "output_filename", "value": "\u4f60\u597d", "expected_file": "\u4f60\u597d.tar", "actual_file": null, "exit_code": 1, "exact_name": false, "content_ok": null}
+{"run": 1, "changed": "output_filename", "value": "test_\ud83c\udfac", "expected_file": "test_\ud83c\udfac.tar", "actual_file": null, "exit_code": 1, "exact_name": false, "content_ok": null}
+{"run": 1, "changed": "output_filename", "value": "\u0100", "expected_file": "\u0100.tar", "actual_file": "A.tar", "exit_code": 0, "exact_name": false, "content_ok": true}
+{"run": 1, "changed": "working_directory", "value": "report", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "working_directory", "value": "my report", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "working_directory", "value": "caf\u00e9", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "working_directory", "value": "\u043e\u0442\u0447\u0451\u0442", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "working_directory", "value": "\u4f60\u597d", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "working_directory", "value": "test_\ud83c\udfac", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 1, "changed": "working_directory", "value": "\u0100", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "output_filename", "value": "report", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "output_filename", "value": "my report", "expected_file": "my report.tar", "actual_file": "my report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "output_filename", "value": "caf\u00e9", "expected_file": "caf\u00e9.tar", "actual_file": "cafe.tar", "exit_code": 0, "exact_name": false, "content_ok": true}
+{"run": 2, "changed": "output_filename", "value": "\u043e\u0442\u0447\u0451\u0442", "expected_file": "\u043e\u0442\u0447\u0451\u0442.tar", "actual_file": "\u043e\u0442\u0447\u0451\u0442.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "output_filename", "value": "\u4f60\u597d", "expected_file": "\u4f60\u597d.tar", "actual_file": null, "exit_code": 1, "exact_name": false, "content_ok": null}
+{"run": 2, "changed": "output_filename", "value": "test_\ud83c\udfac", "expected_file": "test_\ud83c\udfac.tar", "actual_file": null, "exit_code": 1, "exact_name": false, "content_ok": null}
+{"run": 2, "changed": "output_filename", "value": "\u0100", "expected_file": "\u0100.tar", "actual_file": "A.tar", "exit_code": 0, "exact_name": false, "content_ok": true}
+{"run": 2, "changed": "working_directory", "value": "report", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "working_directory", "value": "my report", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "working_directory", "value": "caf\u00e9", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "working_directory", "value": "\u043e\u0442\u0447\u0451\u0442", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "working_directory", "value": "\u4f60\u597d", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "working_directory", "value": "test_\ud83c\udfac", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}
+{"run": 2, "changed": "working_directory", "value": "\u0100", "expected_file": "report.tar", "actual_file": "report.tar", "exit_code": 0, "exact_name": true, "content_ok": true}

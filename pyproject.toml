@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathmatrix"
+version = "0.1.0rc1"
+requires-python = ">=3.11"
+description = "Check Windows CLI output filenames and file contents, even on exit code zero."
+readme = "PYPI.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["windows", "unicode", "cli", "testing", "filenames", "diagnostics"]
+dependencies = []
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Repository = "https://github.com/deshbylight/PathMatrix"
+Issues = "https://github.com/deshbylight/PathMatrix/issues"
+Changelog = "https://github.com/deshbylight/PathMatrix/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/deshbylight/PathMatrix/blob/main/docs/reference.md"
+
+[project.scripts]
+pathmatrix = "pathmatrix.cli:main"
+
+[tool.setuptools]
+packages = ["pathmatrix", "pathmatrix.presets"]
+
+[tool.setuptools.package-dir]
+pathmatrix = "src/pathmatrix"
+"pathmatrix.presets" = "examples"
+
+[tool.setuptools.package-data]
+"pathmatrix.presets" = ["*.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

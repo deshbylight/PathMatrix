@@ -1,0 +1,12 @@
+# The input is generated in each test directory. No user archive is extracted.
+version = 1
+values = ["report", "my report", "café", "отчёт", "你好", "test_🎬", "Ā"]
+timeout = 15
+
+[[scenarios]]
+name = "tar"
+program = "tar"
+suffix = ".tar"
+check = "tar"
+fixture = true
+args = ["-c", "-f", "{output}", "sample.txt"]

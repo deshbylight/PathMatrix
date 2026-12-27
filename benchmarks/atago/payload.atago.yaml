@@ -1,0 +1,30 @@
+version: "1"
+
+suite:
+  name: Tar member validation control
+
+scenarios:
+  - name: "payload-${id}"
+    matrix:
+      - { id: good, text: sample }
+      - { id: wrong, text: broken }
+    steps:
+      - run:
+          command: >-
+            python.exe -I -B -c "from pathlib import Path; Path('sample.txt').write_bytes(b'PathMatrix ${text}' + bytes([10]))"
+      - assert:
+          exit_code: 0
+      - run:
+          command: tar.exe -c -f report.tar sample.txt
+          timeout: 15s
+      - assert:
+          exit_code: 0
+          changes:
+            created: [report.tar]
+            modified: []
+            deleted: []
+      - run:
+          command: >-
+            python.exe -I -B -c "import tarfile; archive = tarfile.open('report.tar', 'r:'); item, = archive.getmembers(); ok = item.isfile() and item.name == 'sample.txt' and archive.extractfile(item).read() == b'PathMatrix sample' + bytes([10]); archive.close(); raise SystemExit(0 if ok else 1)"
+      - assert:
+          exit_code: 0

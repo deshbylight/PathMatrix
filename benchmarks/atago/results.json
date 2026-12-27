@@ -1,0 +1,76 @@
+{
+  "atago": "0.33.4",
+  "python": "3.12.2",
+  "windows": "10.0.26300",
+  "system_ansi_code_page": 1251,
+  "system_bsdtar": "3.8.9",
+  "reference": "windows-tar-0.1.0a1.json",
+  "matching_verdicts": 28,
+  "elapsed_ms": 3393,
+  "suite_ms": 3167,
+  "exit_code": 1,
+  "iterations": {
+    "tar-output-ascii": ["passed", "passed"],
+    "tar-output-space": ["passed", "passed"],
+    "tar-output-accent": ["failed", "failed"],
+    "tar-output-cyrillic": ["passed", "passed"],
+    "tar-output-cjk": ["failed", "failed"],
+    "tar-output-emoji": ["failed", "failed"],
+    "tar-output-macron": ["failed", "failed"],
+    "tar-cwd-ascii": ["passed", "passed"],
+    "tar-cwd-space": ["passed", "passed"],
+    "tar-cwd-accent": ["passed", "passed"],
+    "tar-cwd-cyrillic": ["passed", "passed"],
+    "tar-cwd-cjk": ["passed", "passed"],
+    "tar-cwd-emoji": ["passed", "passed"],
+    "tar-cwd-macron": ["passed", "passed"]
+  },
+  "suite_failures": [
+    {
+      "scenario": "tar-output-accent",
+      "step": "assert changes",
+      "expected": "created [wd/café.tar], modified [], deleted []",
+      "actual": "created [wd/cafe.tar], modified [], deleted []"
+    },
+    {
+      "scenario": "tar-output-cjk",
+      "step": "assert exit_code is 0",
+      "expected": "exit code 0",
+      "actual": "exit code 1"
+    },
+    {
+      "scenario": "tar-output-cjk",
+      "step": "assert changes",
+      "expected": "created [wd/你好.tar], modified [], deleted []",
+      "actual": "created [], modified [], deleted []"
+    },
+    {
+      "scenario": "tar-output-emoji",
+      "step": "assert exit_code is 0",
+      "expected": "exit code 0",
+      "actual": "exit code 1"
+    },
+    {
+      "scenario": "tar-output-emoji",
+      "step": "assert changes",
+      "expected": "created [wd/test_🎬.tar], modified [], deleted []",
+      "actual": "created [], modified [], deleted []"
+    },
+    {
+      "scenario": "tar-output-macron",
+      "step": "assert changes",
+      "expected": "created [wd/Ā.tar], modified [], deleted []",
+      "actual": "created [wd/A.tar], modified [], deleted []"
+    }
+  ],
+  "separate_payload_control": {
+    "elapsed_ms": 396,
+    "suite_ms": 303,
+    "exit_code": 1,
+    "observed": {
+      "payload-good": "passed",
+      "payload-wrong": "failed"
+    },
+    "failed_check": "Python tarfile assertion, payload-wrong"
+  }
+}

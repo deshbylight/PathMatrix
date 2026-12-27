@@ -1,0 +1,54 @@
+name: Windows diagnostic result
+description: Share a reviewed result from the tar or FFmpeg checks, including successful runs.
+title: "[Windows] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Sharing is optional. A short summary is enough.
+        Review the report locally with `python pm.py review FILE.json` if one was created.
+        Leave out private paths, raw logs, screenshots, personal files and credentials.
+        For a suspected security issue, see SECURITY.md and keep the details private.
+  - type: dropdown
+    id: preset
+    attributes:
+      label: Built-in check
+      options:
+        - Windows tar
+        - FFmpeg
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Diagnostic result
+      description: Choose the overall result, even if some individual cases differ.
+      options:
+        - PASS
+        - FAIL
+        - INCONCLUSIVE
+        - ERROR
+        - No report was created
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Windows and tool versions
+      description: Include the Windows build, system and process ANSI code pages, Python version and bitness, PathMatrix version and tested tool version. Skip unavailable details.
+      placeholder: Enter only the version numbers and code pages you could verify.
+  - type: textarea
+    id: observation
+    attributes:
+      label: What happened
+      description: Include the counts, case ID, ASCII control, exit code and whether both repetitions agreed. For a failed launch, describe the last step that worked.
+      placeholder: The ASCII control passed. Both runs of tar-output-accent returned 0 and wrote cafe.tar instead of café.tar. The archive contents passed.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Public sharing
+      options:
+        - label: I reviewed the title and details and am comfortable sharing them publicly.
+          required: true

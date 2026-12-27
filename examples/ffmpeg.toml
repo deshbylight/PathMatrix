@@ -1,0 +1,28 @@
+# Six synthetic frames. Neither filter writes a movie.
+version = 1
+values = ["report", "my report", "café", "отчёт", "你好", "test_🎬"]
+timeout = 15
+
+[[scenarios]]
+name = "libvmaf"
+program = "ffmpeg"
+suffix = ".json"
+check = "vmaf"
+args = [
+    "-nostdin", "-v", "error", "-f", "lavfi",
+    "-i", "testsrc2=size=320x240:rate=12:duration=0.5",
+    "-filter_complex", "[0:v]split=2[a][b];[a][b]libvmaf=log_fmt=json:log_path='{output}'",
+    "-f", "null", "-",
+]
+
+[[scenarios]]
+name = "psnr"
+program = "ffmpeg"
+suffix = ".log"
+check = "psnr"
+args = [
+    "-nostdin", "-v", "error", "-f", "lavfi",
+    "-i", "testsrc2=size=320x240:rate=12:duration=0.5",
+    "-filter_complex", "[0:v]split=2[a][b];[a][b]psnr=stats_file='{output}'",
+    "-f", "null", "-",
+]

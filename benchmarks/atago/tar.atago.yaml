@@ -1,0 +1,38 @@
+version: "1"
+
+suite:
+  name: Windows system tar output paths
+
+scenarios:
+  - name: "tar-${label}"
+    matrix:
+      - { label: "output-ascii", wd: "wd", out: "report.tar" }
+      - { label: "output-space", wd: "wd", out: "my report.tar" }
+      - { label: "output-accent", wd: "wd", out: "café.tar" }
+      - { label: "output-cyrillic", wd: "wd", out: "отчёт.tar" }
+      - { label: "output-cjk", wd: "wd", out: "你好.tar" }
+      - { label: "output-emoji", wd: "wd", out: "test_🎬.tar" }
+      - { label: "output-macron", wd: "wd", out: "Ā.tar" }
+      - { label: "cwd-ascii", wd: "report", out: "report.tar" }
+      - { label: "cwd-space", wd: "my report", out: "report.tar" }
+      - { label: "cwd-accent", wd: "café", out: "report.tar" }
+      - { label: "cwd-cyrillic", wd: "отчёт", out: "report.tar" }
+      - { label: "cwd-cjk", wd: "你好", out: "report.tar" }
+      - { label: "cwd-emoji", wd: "test_🎬", out: "report.tar" }
+      - { label: "cwd-macron", wd: "Ā", out: "report.tar" }
+    steps:
+      - run:
+          command: >-
+            python.exe -I -B -c "from pathlib import Path; wd = Path('${wd}'); wd.mkdir(); (wd / 'sample.txt').write_bytes(b'PathMatrix sample' + bytes([10]))"
+      - assert:
+          exit_code: 0
+      - run:
+          cwd: "${wd}"
+          command: 'tar.exe -c -f "${out}" sample.txt'
+          timeout: 15s
+      - assert:
+          exit_code: 0
+          changes:
+            created: ["${wd}/${out}"]
+            modified: []
+            deleted: []

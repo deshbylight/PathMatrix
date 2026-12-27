@@ -1,0 +1,75 @@
+PathMatrix 0.1.0rc1 for Windows x64
+====================================
+
+ENGLISH
+
+Extract the complete ZIP to a new writable local folder. Keep the runtime
+folder together with the two launchers. No Python installation is needed.
+Use a package from a trusted source. Check the release checksum first.
+You do not need administrator rights. Follow your organisation's rules
+if Windows or an endpoint policy blocks a launcher.
+
+1. For the built-in Windows archiver, double-click Diagnose-Tar.cmd.
+   For FFmpeg, use Diagnose-FFmpeg.cmd only with a trusted ffmpeg.exe
+   on PATH that provides libvmaf and psnr. No media is needed.
+2. Read the result and open the new pathmatrix-tar.json or
+   pathmatrix-ffmpeg.json file next to the launcher. Each case runs twice.
+   Existing reports are preserved. For a repeat use a fresh folder
+   or the --report option with a different filename.
+3. Review the report before deciding to share it. Send only the reviewed
+   JSON or a short summary to the maintainer. Nothing is uploaded.
+   Do not send screenshots with local paths, private files or credentials.
+
+The JSON contains Windows and Python versions, bitness, code pages,
+numeric tool versions, synthetic filenames, timing and outcomes.
+PASS means a match. FAIL means the tested tool produced a different
+result. INCONCLUSIVE or ERROR needs investigation. The diagnostic
+process returns 0, 1 or 2 respectively.
+
+PowerShell commands from this folder, without installation:
+
+.\runtime\python.exe -I -B -m pathmatrix review pathmatrix-tar.json
+.\runtime\python.exe -I -B -m pathmatrix diagnose tar --report next.json
+.\runtime\python.exe -I -B -m pathmatrix compare pathmatrix-tar.json next.json
+
+A compare exit code of 0 means agreement even when both runs failed.
+Exit 1 means different outcomes. Exit 2 means no reliable comparison.
+
+РУССКИЙ
+
+Распакуйте ZIP целиком в новую папку с правом записи. Устанавливать
+Python и запускать от администратора не нужно. Проверьте источник
+архива и контрольную сумму. Соблюдайте правила безопасности компьютера.
+
+1. Дважды щёлкните Diagnose-Tar.cmd для проверки архиватора Windows.
+   Для другого сценария есть Diagnose-FFmpeg.cmd. Он требует доверенный
+   ffmpeg.exe в PATH с фильтрами libvmaf и psnr. Видеофайлы не нужны.
+2. Проверьте результат в окне и содержимое нового файла рядом с командой.
+   Файл называется pathmatrix-tar.json или pathmatrix-ffmpeg.json.
+   Одинаковые имена отчётов не перезаписываются. Для повтора выберите
+   новую папку или укажите другое имя через --report.
+3. Передавайте разработчику только проверенный JSON или краткую сводку,
+   если вы согласны. Автоматической отправки нет. В JSON есть версии ОС
+   и программ, разрядность Python, кодовые страницы, тестовые имена,
+   длительность и результаты проверок. Не отправляйте личные пути,
+   снимки экрана, ключи или исходные файлы.
+
+PASS означает успешную проверку. FAIL означает найденное расхождение.
+Если видите INCONCLUSIVE или ERROR, передайте код причины. Для проверки
+содержимого отчёта запустите в PowerShell первую команду выше.
+
+LICENSES
+
+PathMatrix code is covered by LICENSE (MIT). The included Windows x64
+CPython 3.14.11 embeddable distribution is supplied unchanged. See
+runtime\LICENSE.txt for its licenses, notices and third-party terms,
+including those for Microsoft runtime components. Python and third-party
+components retain their original terms. Distributors and external users
+must agree to the applicable Microsoft Distributable Code conditions
+in runtime\LICENSE.txt before use or redistribution. Review that file.
+No Python distribution files
+were modified. PathMatrix modules were added in runtime\pathmatrix.
+
+Original runtime from https://www.python.org/downloads/release/python-31411/
+python-3.14.11-embed-amd64.zip SHA-256
+52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964

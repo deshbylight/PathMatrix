@@ -2,7 +2,7 @@ include LICENSE README.md PYPI.md START-RU.md CHANGELOG.md CONTRIBUTING.md SECUR
 recursive-include docs *.md *.txt *.json *.cast
 recursive-include docs/cases *.jsonl
 recursive-include examples *.py *.toml
-recursive-include benchmarks *.py *.cs *.json *.jsonl *.md *.yaml *.mjs
+recursive-include benchmarks *.py *.cs *.json *.jsonl *.md *.yaml *.mjs *.toml
 recursive-include tests *.py
 recursive-include tools *.py
 recursive-include .github *.yml

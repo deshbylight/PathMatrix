@@ -1,10 +1,20 @@
 name: Windows regression gate
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pair:
+        description: Compare CPython tarfile or reproduce the cross-distribution curl test
+        type: choice
+        options: [tarfile, curl]
+        default: tarfile
 permissions:
   contents: read
 
 jobs:
-  curl:
+  compare:
+    name: ${{ inputs.pair || 'tarfile' }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -16,8 +26,14 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: baseline
+        if: inputs.pair != 'curl'
         with:
-          python-version: '3.13'
+          python-version: '3.11'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        id: candidate
+        with:
+          python-version: '3.14'
       - run: python -m pip install .
       - name: Confirm that a known regression blocks and its reverse passes
         shell: pwsh
@@ -29,9 +45,21 @@ jobs:
           if ($LASTEXITCODE -ne 1) { throw 'Regression missed' }
           python -m pathmatrix compare $bad $good --fail-on regression
           if ($LASTEXITCODE -ne 0) { throw 'A fix was blocked' }
+      - name: Check tarfile in CPython 3.11 and 3.14
+        if: inputs.pair != 'curl'
+        shell: pwsh
+        env:
+          BEFORE: ${{ steps.baseline.outputs.python-path }}
+          AFTER: ${{ steps.candidate.outputs.python-path }}
+        run: |
+          if (!$env:BEFORE -or !$env:AFTER -or $env:BEFORE -eq $env:AFTER) { throw 'Expected two Python installations' }
+          python -m pathmatrix check benchmarks/windows/tarfile.toml --baseline $env:BEFORE --candidate $env:AFTER --report diff.json
+          exit $LASTEXITCODE
       - name: Create a synthetic file and a local-only curl scenario
+        if: inputs.pair == 'curl'
         run: python tools/prepare_curl.py local-curl
       - name: Fetch and verify the official curl x64 candidate
+        if: inputs.pair == 'curl'
         shell: pwsh
         run: |
           $archive = Join-Path $env:RUNNER_TEMP 'curl-candidate.zip'
@@ -48,7 +76,8 @@ jobs:
           } finally {
             $zip.Dispose()
           }
-      - name: Fail on new filename or content failures
+      - name: Check Windows curl against curl for Windows
+        if: inputs.pair == 'curl'
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $false
@@ -67,17 +96,17 @@ jobs:
         run: |
           $diff = Get-Content -Raw diff.json | ConvertFrom-Json
           $s = $diff.summary
-          "### curl comparison · $($diff.status)" >> $env:GITHUB_STEP_SUMMARY
+          "### PathMatrix comparison · $($diff.status)" >> $env:GITHUB_STEP_SUMMARY
           if ($null -eq $s) {
             "Inconclusive. See the failed step for the reason." >> $env:GITHUB_STEP_SUMMARY
           } else {
-            "Windows curl $($diff.baseline.file_version) → curl for Windows 8.24.0" >> $env:GITHUB_STEP_SUMMARY
+            "File versions $($diff.baseline.file_version) → $($diff.candidate.file_version)" >> $env:GITHUB_STEP_SUMMARY
             "Observations $($s.total) · Regressions $($s.regressions) · Fixes $($s.fixes) · Existing failures $($s.existing_failures) · Changed failures $($s.changed_failures)" >> $env:GITHUB_STEP_SUMMARY
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && hashFiles('diff.json') != ''
         with:
-          name: curl-diff-${{ matrix.os }}
+          name: ${{ inputs.pair || 'tarfile' }}-diff-${{ matrix.os }}
           path: diff.json
           retention-days: 7
           if-no-files-found: error

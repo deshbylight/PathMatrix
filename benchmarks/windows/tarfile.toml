@@ -1,0 +1,11 @@
+# Compare the same standard library command in two CPython installations.
+version = 1
+values = ["report", "my report", "café", "отчёт", "你好", "test_🎬", "Ā"]
+
+[[scenarios]]
+name = "tarfile"
+program = "python"
+args = ["-I", "-B", "-m", "tarfile", "-c", "{output}", "sample.txt"]
+suffix = ".tar"
+fixture = true
+check = "tar"

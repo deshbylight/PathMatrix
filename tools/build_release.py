@@ -31,7 +31,7 @@ GLOBS = (
     "benchmarks/*.md", "benchmarks/*.py", "benchmarks/setup-times.json",
     "benchmarks/*/*.md", "benchmarks/*/*.py", "benchmarks/*/*.json", "benchmarks/*/*.jsonl",
     "benchmarks/atago/*.yaml", "benchmarks/memex/*.mjs", "benchmarks/windows/*.cs",
-    "benchmarks/windows/acp/*.json",
+    "benchmarks/windows/acp/*.json", "benchmarks/windows/tarfile.toml",
 )
 
 

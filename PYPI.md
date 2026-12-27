@@ -4,6 +4,8 @@ A CLI can return zero, produce a valid file and still get its name wrong. PathMa
 
 ## Compare two builds (0.2.0)
 
+For CI, the [PathMatrix GitHub Action](https://github.com/deshbylight/PathMatrix/blob/main/docs/action.md) runs a live comparison or checks two saved reports without installing a package.
+
 Use the same scenario with two trusted executables. For example, replace the paths below with two builds of tar.
 
 ```powershell
@@ -14,7 +16,7 @@ Exit 1 blocks a new failure, even when another case was fixed. Exit 2 means the 
 
 ## Quick start
 
-[Source and examples](https://github.com/deshbylight/PathMatrix) · [Report a compatibility issue](https://github.com/deshbylight/PathMatrix/issues/new/choose) · [Downloads for Windows](https://github.com/deshbylight/PathMatrix/releases/tag/v0.1.0rc1)
+[Source and examples](https://github.com/deshbylight/PathMatrix) · [Report a compatibility issue](https://github.com/deshbylight/PathMatrix/issues/new/choose) · [Downloads for Windows](https://github.com/deshbylight/PathMatrix/releases)
 
 Use Windows and Python 3.11 or newer. The package has no third-party runtime dependencies. The first command checks the detector itself. The second runs the system archiver and saves a new report.
 

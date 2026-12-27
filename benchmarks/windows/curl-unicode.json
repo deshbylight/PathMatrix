@@ -1,0 +1,937 @@
+{
+  "probe_acp": 1251,
+  "builds": [
+    {
+      "version": "8.24.0",
+      "unicode_feature": false,
+      "sha256": "c3a92ab3b6677e4b45634dda8fee765e1b7ff1fa2746c53571bf53f3fee9ba72",
+      "results": [
+        {
+          "stem": "report",
+          "via": "argv",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "argv",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "argv",
+          "marker_hex": "63616665",
+          "effective_hex": "636166652e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "cafe.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "argv",
+          "marker_hex": "eef2f7b8f2",
+          "effective_hex": "eef2f7b8f22e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "отчёт.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "argv",
+          "marker_hex": "3f3f",
+          "effective_hex": "5f5f2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "__.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "argv",
+          "marker_hex": "746573745f3f3f",
+          "effective_hex": "746573745f5f5f2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test___.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "argv",
+          "marker_hex": "41",
+          "effective_hex": "412e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "A.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "argv",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "report",
+          "via": "utf8-config",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "utf8-config",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "utf8-config",
+          "marker_hex": "636166c3a9",
+          "effective_hex": "636166c3a92e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "cafГ©.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "utf8-config",
+          "marker_hex": "d0bed182d187d191d182",
+          "effective_hex": "d0bed182d187d191d1822e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "РѕС‚С‡С‘С‚.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "utf8-config",
+          "marker_hex": "e4bda0e5a5bd",
+          "effective_hex": "e4bda0e5a5bd2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "дЅ еҐЅ.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "utf8-config",
+          "marker_hex": "746573745ff09f8eac",
+          "effective_hex": "746573745ff09f8eac2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test_рџЋ¬.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "utf8-config",
+          "marker_hex": "c480",
+          "effective_hex": "c4802e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "ДЂ.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "utf8-config",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        }
+      ],
+      "label": "MSVC OFF",
+      "globoff": [
+        {
+          "stem": "a?b",
+          "exit_code": 23,
+          "observed": [],
+          "stdout_hex": "613f627c613f622e747874"
+        },
+        {
+          "stem": "Ā",
+          "exit_code": 0,
+          "observed": [
+            "A.txt"
+          ],
+          "stdout_hex": "417c412e747874"
+        },
+        {
+          "stem": "你好",
+          "exit_code": 23,
+          "observed": [],
+          "stdout_hex": "3f3f7c3f3f2e747874"
+        }
+      ]
+    },
+    {
+      "version": "8.24.0",
+      "unicode_feature": true,
+      "sha256": "746d6a5319da2da6502f3c8611aabe4ed5e41ab1818c50020f2039613aa8ad4e",
+      "results": [
+        {
+          "stem": "report",
+          "via": "argv",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "argv",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "argv",
+          "marker_hex": "636166c3a9",
+          "effective_hex": "636166c3a92e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "café.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "argv",
+          "marker_hex": "d0bed182d187d191d182",
+          "effective_hex": "d0bed182d187d191d1822e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "отчёт.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "argv",
+          "marker_hex": "e4bda0e5a5bd",
+          "effective_hex": "e4bda0e5a5bd2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "你好.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "argv",
+          "marker_hex": "746573745ff09f8eac",
+          "effective_hex": "746573745ff09f8eac2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test_🎬.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "argv",
+          "marker_hex": "c480",
+          "effective_hex": "c4802e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "Ā.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "argv",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "report",
+          "via": "utf8-config",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "utf8-config",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "utf8-config",
+          "marker_hex": "636166c3a9",
+          "effective_hex": "636166c3a92e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "café.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "utf8-config",
+          "marker_hex": "d0bed182d187d191d182",
+          "effective_hex": "d0bed182d187d191d1822e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "отчёт.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "utf8-config",
+          "marker_hex": "e4bda0e5a5bd",
+          "effective_hex": "e4bda0e5a5bd2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "你好.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "utf8-config",
+          "marker_hex": "746573745ff09f8eac",
+          "effective_hex": "746573745ff09f8eac2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test_🎬.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "utf8-config",
+          "marker_hex": "c480",
+          "effective_hex": "c4802e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "Ā.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "utf8-config",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        }
+      ],
+      "label": "MSVC ON",
+      "globoff": [
+        {
+          "stem": "a?b",
+          "exit_code": 23,
+          "observed": [],
+          "stdout_hex": "613f627c613f622e747874"
+        },
+        {
+          "stem": "Ā",
+          "exit_code": 0,
+          "observed": [
+            "Ā.txt"
+          ],
+          "stdout_hex": "c4807cc4802e747874"
+        },
+        {
+          "stem": "你好",
+          "exit_code": 0,
+          "observed": [
+            "你好.txt"
+          ],
+          "stdout_hex": "e4bda0e5a5bd7ce4bda0e5a5bd2e747874"
+        }
+      ]
+    },
+    {
+      "version": "8.24.0",
+      "unicode_feature": false,
+      "sha256": "94518d74a32d9dd0254dfed9f1daa18b5868ff524994c57bef135b754fd0ecde",
+      "results": [
+        {
+          "stem": "report",
+          "via": "argv",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "argv",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "argv",
+          "marker_hex": "63616665",
+          "effective_hex": "636166652e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "cafe.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "argv",
+          "marker_hex": "eef2f7b8f2",
+          "effective_hex": "eef2f7b8f22e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "отчёт.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "argv",
+          "marker_hex": "3f3f",
+          "effective_hex": "5f5f2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "__.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "argv",
+          "marker_hex": "746573745f3f3f",
+          "effective_hex": "746573745f5f5f2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test___.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "argv",
+          "marker_hex": "41",
+          "effective_hex": "412e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "A.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "argv",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "report",
+          "via": "utf8-config",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "utf8-config",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "utf8-config",
+          "marker_hex": "636166c3a9",
+          "effective_hex": "636166c3a92e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "cafГ©.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "utf8-config",
+          "marker_hex": "d0bed182d187d191d182",
+          "effective_hex": "d0bed182d187d191d1822e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "РѕС‚С‡С‘С‚.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "utf8-config",
+          "marker_hex": "e4bda0e5a5bd",
+          "effective_hex": "e4bda0e5a5bd2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "дЅ еҐЅ.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "utf8-config",
+          "marker_hex": "746573745ff09f8eac",
+          "effective_hex": "746573745ff09f8eac2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test_рџЋ¬.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "utf8-config",
+          "marker_hex": "c480",
+          "effective_hex": "c4802e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "ДЂ.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "utf8-config",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        }
+      ],
+      "label": "curl for Windows 8.24.0_4 x64",
+      "globoff": [
+        {
+          "stem": "a?b",
+          "exit_code": 23,
+          "observed": [],
+          "stdout_hex": "613f627c613f622e747874"
+        },
+        {
+          "stem": "Ā",
+          "exit_code": 0,
+          "observed": [
+            "A.txt"
+          ],
+          "stdout_hex": "417c412e747874"
+        },
+        {
+          "stem": "你好",
+          "exit_code": 23,
+          "observed": [],
+          "stdout_hex": "3f3f7c3f3f2e747874"
+        }
+      ]
+    },
+    {
+      "version": "8.23.0",
+      "unicode_feature": true,
+      "sha256": "c1d74ce1185a4466c7da3bc0727f29f103e8c27b99df219720f58599bad33376",
+      "results": [
+        {
+          "stem": "report",
+          "via": "argv",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "argv",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "argv",
+          "marker_hex": "636166c3a9",
+          "effective_hex": "636166c3a92e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "café.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "argv",
+          "marker_hex": "d0bed182d187d191d182",
+          "effective_hex": "d0bed182d187d191d1822e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "отчёт.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "argv",
+          "marker_hex": "e4bda0e5a5bd",
+          "effective_hex": "e4bda0e5a5bd2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "你好.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "argv",
+          "marker_hex": "746573745ff09f8eac",
+          "effective_hex": "746573745ff09f8eac2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test_🎬.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "argv",
+          "marker_hex": "c480",
+          "effective_hex": "c4802e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "Ā.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "argv",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "report",
+          "via": "utf8-config",
+          "marker_hex": "7265706f7274",
+          "effective_hex": "7265706f72742e747874",
+          "expected_ansi_hex": "7265706f7274",
+          "expected_utf8_hex": "7265706f7274",
+          "predicted_ansi_file": "report.txt",
+          "observed": "report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "my report",
+          "via": "utf8-config",
+          "marker_hex": "6d79207265706f7274",
+          "effective_hex": "6d79207265706f72742e747874",
+          "expected_ansi_hex": "6d79207265706f7274",
+          "expected_utf8_hex": "6d79207265706f7274",
+          "predicted_ansi_file": "my report.txt",
+          "observed": "my report.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "café",
+          "via": "utf8-config",
+          "marker_hex": "636166c3a9",
+          "effective_hex": "636166c3a92e747874",
+          "expected_ansi_hex": "63616665",
+          "expected_utf8_hex": "636166c3a9",
+          "predicted_ansi_file": "cafe.txt",
+          "observed": "café.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "отчёт",
+          "via": "utf8-config",
+          "marker_hex": "d0bed182d187d191d182",
+          "effective_hex": "d0bed182d187d191d1822e747874",
+          "expected_ansi_hex": "eef2f7b8f2",
+          "expected_utf8_hex": "d0bed182d187d191d182",
+          "predicted_ansi_file": "отчёт.txt",
+          "observed": "отчёт.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "你好",
+          "via": "utf8-config",
+          "marker_hex": "e4bda0e5a5bd",
+          "effective_hex": "e4bda0e5a5bd2e747874",
+          "expected_ansi_hex": "3f3f",
+          "expected_utf8_hex": "e4bda0e5a5bd",
+          "predicted_ansi_file": "__.txt",
+          "observed": "你好.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "test_🎬",
+          "via": "utf8-config",
+          "marker_hex": "746573745ff09f8eac",
+          "effective_hex": "746573745ff09f8eac2e747874",
+          "expected_ansi_hex": "746573745f3f3f",
+          "expected_utf8_hex": "746573745ff09f8eac",
+          "predicted_ansi_file": "test___.txt",
+          "observed": "test_🎬.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "Ā",
+          "via": "utf8-config",
+          "marker_hex": "c480",
+          "effective_hex": "c4802e747874",
+          "expected_ansi_hex": "41",
+          "expected_utf8_hex": "c480",
+          "predicted_ansi_file": "A.txt",
+          "observed": "Ā.txt",
+          "exit_code": 0,
+          "content_ok": true
+        },
+        {
+          "stem": "a?b",
+          "via": "utf8-config",
+          "marker_hex": "613f62",
+          "effective_hex": "615f622e747874",
+          "expected_ansi_hex": "613f62",
+          "expected_utf8_hex": "613f62",
+          "predicted_ansi_file": "a_b.txt",
+          "observed": "a_b.txt",
+          "exit_code": 0,
+          "content_ok": true
+        }
+      ],
+      "label": "Windows system",
+      "globoff": [
+        {
+          "stem": "a?b",
+          "exit_code": 23,
+          "observed": [],
+          "stdout_hex": "613f627c613f622e747874"
+        },
+        {
+          "stem": "Ā",
+          "exit_code": 0,
+          "observed": [
+            "Ā.txt"
+          ],
+          "stdout_hex": "c4807cc4802e747874"
+        },
+        {
+          "stem": "你好",
+          "exit_code": 0,
+          "observed": [
+            "你好.txt"
+          ],
+          "stdout_hex": "e4bda0e5a5bd7ce4bda0e5a5bd2e747874"
+        }
+      ]
+    }
+  ],
+  "source_archive_sha256": "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174",
+  "os_version": "10.0.26300",
+  "comparisons": {
+    "unicode-off": {
+      "total": 28,
+      "unchanged_passes": 20,
+      "existing_failures": 0,
+      "changed_failures": 0,
+      "fixes": 0,
+      "regressions": 8,
+      "changed": 8
+    },
+    "unicode-on": {
+      "total": 28,
+      "unchanged_passes": 20,
+      "existing_failures": 0,
+      "changed_failures": 0,
+      "fixes": 8,
+      "regressions": 0,
+      "changed": 8
+    },
+    "same-behavior": {
+      "total": 28,
+      "unchanged_passes": 20,
+      "existing_failures": 8,
+      "changed_failures": 0,
+      "fixes": 0,
+      "regressions": 0,
+      "changed": 0
+    },
+    "system-vs-mingw": {
+      "total": 28,
+      "unchanged_passes": 20,
+      "existing_failures": 0,
+      "changed_failures": 0,
+      "fixes": 0,
+      "regressions": 8,
+      "changed": 8
+    }
+  }
+}

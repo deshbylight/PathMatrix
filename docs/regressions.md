@@ -59,6 +59,8 @@ The live report includes OS and Python details, code pages, executable SHA-256 d
 
 ## Use it in GitHub Actions
 
+The [PathMatrix Action](action.md) runs directly from its pinned source. It supports both live and offline checks and writes a job summary. See the [controlled curl experiment](curl-windows.md) for an example of a build option changing the outcome.
+
 After installing PathMatrix 0.2.0 and preparing two trusted builds, let the process exit code decide the step. Use a fresh report filename on each run.
 
 ```yaml

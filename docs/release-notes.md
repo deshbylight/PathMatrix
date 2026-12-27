@@ -1,36 +1,53 @@
-# PathMatrix 0.1.0rc1 · Windows CLI output diagnostics
+# PathMatrix 0.2.0 · Compare two Windows CLI builds
 
-A command can succeed and produce the right bytes under the wrong filename. This release candidate lets two people check the same output paths on Windows and compare the results offline.
+A CLI can return zero and write the right bytes under the wrong name. PathMatrix runs the same cases against two executables, checks the directory entries and file contents, and tells CI when a previously passing case fails.
 
-## Try it
+In a [Windows Server 2022 and 2025 experiment](https://github.com/deshbylight/PathMatrix/actions/runs/52075682896), replacing the system curl with a different distribution changed four output names on each server. Both runs caught eight regressions across two repeats. Each affected invocation of curl reported success. These results apply to the tested builds and environments.
 
-On Windows x64 without Python, extract the complete `pathmatrix-0.1.0rc1-windows-x64.zip` and double-click `Diagnose-Tar.cmd`. Read `START.txt` before use. The Windows-only kit includes unmodified CPython 3.14.11. Users and redistributors must agree to the applicable Microsoft Distributable Code conditions in `runtime/LICENSE.txt` before use or redistribution.
+## Compare two executables
 
-With Python 3.11 or newer, download `pathmatrix.pyz` from this release. In PowerShell, run these commands from its directory.
-
-```powershell
-python .\pathmatrix.pyz diagnose tar
-python .\pathmatrix.pyz review pathmatrix-tar.json
-```
-
-The tool creates synthetic inputs, checks the system archiver and writes a new local JSON file. Review the file and decide whether to share it. There are no automatic uploads. For an FFmpeg build with libvmaf and psnr, substitute `ffmpeg` for `tar`.
-
-Save a second person's reviewed report as `other.json` and compare the two files.
+On Windows with Python 3.11 or newer, install the package, then substitute your own paths to trusted tar builds.
 
 ```powershell
-python .\pathmatrix.pyz compare pathmatrix-tar.json other.json
+python -m pip install "pathmatrix==0.2.0"
+python -m pathmatrix check tar --baseline .\old\tar.exe --candidate .\new\tar.exe --report diff.json
 ```
 
-Check the failure counts even if the command reports zero differences. Two machines can reproduce exactly the same problem.
+- **0** means no new failures. The report counts fixes and existing failures separately.
+- **1** means at least one passing case broke. Other fixes cannot offset it.
+- **2** means the result is unreliable. Check missing tools, failed ASCII controls and inconsistent repeats.
 
-## Changes since alpha 2
+Use `--case` to focus on one case and its control. Use `--json` for a machine-readable diff. Each repeat counts separately. The live comparison records executable hashes and available numeric versions. Paths, command arguments and custom scenario names stay out of the diff. Choose a new report filename each time.
 
-- Fixed diagnostic profiles include ASCII controls, separate filename and working directory checks, and two repetitions.
-- Offline review checks the allowed fields, synthetic names and completeness of the matrix. The numeric version fields exclude free-form local build suffixes.
-- Comparisons show changed filenames and environment values for two reviewed diagnostics. Earlier v1 reports remain usable with `compare`.
+## Run the GitHub Action
 
-## Limitations and feedback
+The [Action guide](https://github.com/deshbylight/PathMatrix/blob/main/docs/action.md) covers live runs, offline reports and outputs. In a [controlled experiment](https://github.com/deshbylight/PathMatrix/blob/main/docs/curl-windows.md) we reproduced the filename change by toggling Unicode support in two builds of curl 8.24.0.
 
-Results depend on the exact binary and environment. The alpha observations and the local release rehearsals used a single Windows installation. The reported code pages belong to Windows and the Python runner. The tested program can use a different code page. A file with an unrecognized name is redacted and blocks exact comparison.
+Add this step to a Windows job with Python 3.11+ on PATH and both trusted builds available. The Action runs directly from its repository without a pip install.
 
-A reviewed report from another Windows build is particularly useful. Please include only the case ID, expected and actual synthetic names, status, tool version and code page information you agree to share. Private files and raw machine logs are unnecessary.
+```yaml
+- name: Check tar upgrade
+  uses: deshbylight/PathMatrix@v0.2.0
+  with:
+    scenario: tar
+    baseline: .\old\tar.exe
+    candidate: .\new\tar.exe
+```
+
+The Action blocks the step on a regression or an unreliable comparison. For reproducible deployments, pin the Action to the full reviewed commit SHA.
+
+## Upgrade from 0.1.0rc1
+
+`diagnose` and `review` still support collecting and inspecting local reports. For two compatible saved v1 observations, run an offline comparison with the new regression policy.
+
+```powershell
+python -m pathmatrix compare before.json after.json --fail-on regression --json
+```
+
+Without `--fail-on regression`, `compare` still reports changes in either direction with exit 1. Keep the original observations. A diff cannot serve as input to another comparison.
+
+## Downloads and limitations
+
+Verify each downloaded file against `SHA256SUMS.txt`. With Python 3.11+ you can use `python .\pathmatrix.pyz` in place of `python -m pathmatrix`. The source ZIP includes the scenarios, tests and Action. The optional Windows x64 kit bundles CPython 3.14.11. Extract it completely and read `START.txt` and `runtime\LICENSE.txt`, including the applicable Microsoft Distributable Code conditions.
+
+Use only trusted programs and scenarios. Each runs with the permissions of your account or CI runner. Review reports before sharing. Build flags, dependencies and Windows code page settings can affect outcomes. A comparison identifies the changed behavior. Establishing its cause requires a separate investigation.

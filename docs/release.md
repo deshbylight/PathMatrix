@@ -1,12 +1,10 @@
-# Releasing PathMatrix 0.1.0rc1
+# Releasing PathMatrix 0.2.0
 
-This checklist records the previous release. For the 0.2.0 development build, use the local build command below with an empty destination and verify all five new artifacts. Run the [two-build checks](regressions.md) from the installed wheel and portable package. The publication workflow is still pinned to the earlier tag.
-
-This is a release candidate. Build and verify it locally before creating a tag. Nothing in the local build scripts publishes anything.
+This checklist covers release preparation and the later publication steps. The build scripts work locally. Only an authorized manual dispatch of [publish.yml](../.github/workflows/publish.yml) on tag `v0.2.0` can upload this build through the workflow.
 
 ## Rebuild locally on Windows
 
-Use a fresh Python 3.11+ environment with the packaging tools below. The release builder uses a staging directory and delegates the wheel build to the generated source distribution. It requires a new output directory. Review every file under `docs`, `tests`, `examples`, `tools`, `.github`, `src` and `benchmarks` before building.
+Use a clean checkout of the exact commit intended for the release. Verify that `pyproject.toml`, `src/pathmatrix/__init__.py`, the portable instructions and the publishing workflow agree on version `0.2.0`. Review `action.yml` and the files under `docs`, `tests`, `examples`, `tools`, `.github`, `src` and `benchmarks`. Use a fresh Python 3.11+ environment. The builder stages the sources and builds the wheel from the source distribution. Give it a new output directory.
 
 ```powershell
 python -m venv .venv
@@ -24,28 +22,36 @@ The builder checks the runtime digest against the reviewed value in `tools/packa
 
 | File | Destination and purpose |
 |---|---|
-| `pathmatrix-0.1.0rc1-py3-none-any.whl` | Python wheel for PyPI and offline installation |
-| `pathmatrix-0.1.0rc1.tar.gz` | Source distribution for PyPI, including examples, tests and docs |
-| `pathmatrix-0.1.0rc1-source.zip` | Browse or run the project directly from a checkout-style folder |
+| `pathmatrix-0.2.0-py3-none-any.whl` | Python wheel for PyPI and offline installation |
+| `pathmatrix-0.2.0.tar.gz` | Source distribution for PyPI, including examples, tests and docs |
+| `pathmatrix-0.2.0-source.zip` | Browse or run the project directly from a checkout-style folder |
 | `pathmatrix.pyz` | Standalone CLI requiring Python 3.11+, no pip installation |
-| `pathmatrix-0.1.0rc1-windows-x64.zip` | Optional offline reporter kit with Python |
+| `pathmatrix-0.2.0-windows-x64.zip` | Optional offline reporter kit with Python |
 | `SHA256SUMS.txt` | SHA-256 digests of the files included in this build |
 
 Only the wheel and source distribution belong on PyPI. The wheel contains the CLI, presets, license and metadata. The other archives and the checksum list are candidate release assets. If an asset is omitted from a release, generate the checksum list for the actual published set.
 
 ## Check the release
 
-The builder runs `twine check --strict`, verifies the source distribution against the included project files, cross-checks the wheel modules and presets, and tests archive integrity. Use the original build directory for the following checks. Work in a new directory for each run. Keep both release pairs from the preceding alpha versions for rollback.
+The builder runs `twine check --strict`, verifies the source distribution against the included project files, cross-checks wheel modules and presets, and tests archive integrity. Keep the previous builds and their manifests. Confirm both source archives include `action.yml`, its implementation and all scenario files referenced by CI. Compare the source ZIP with the reviewed commit, including the complete list of tracked files.
 
 ```powershell
 Get-FileHash .\dist\* -Algorithm SHA256
 Get-Content .\dist\SHA256SUMS.txt
 python -m venv verify
-.\verify\Scripts\python.exe -m pip install --no-index .\dist\pathmatrix-0.1.0rc1-py3-none-any.whl
+.\verify\Scripts\python.exe -m pip install --no-index --no-deps .\dist\pathmatrix-0.2.0-py3-none-any.whl
 .\verify\Scripts\python.exe -I -m unittest discover -s tests -v
 .\verify\Scripts\pathmatrix.exe demo
 python .\dist\pathmatrix.pyz diagnose tar --report local.json
 python .\dist\pathmatrix.pyz review local.json
+$good = 'benchmarks/windows/acp/UTF-8.json'
+$bad = 'benchmarks/windows/acp/default.json'
+.\verify\Scripts\pathmatrix.exe compare $good $bad --fail-on regression
+if ($LASTEXITCODE -ne 1) { throw 'Regression missed' }
+.\verify\Scripts\pathmatrix.exe compare $bad $good --fail-on regression
+if ($LASTEXITCODE -ne 0) { throw 'Fix blocked' }
+.\verify\Scripts\pathmatrix.exe compare $bad $good
+if ($LASTEXITCODE -ne 1) { throw 'Default comparison changed' }
 ```
 
 Check each listed digest. A local checksum detects a mismatch relative to that list. A recipient needs a trusted source for the digest. A successful detector self-test reports eight matched cases. An observed command failure gives diagnostic exit 1 and can be useful evidence.
@@ -54,13 +60,16 @@ Check each listed digest. A local checksum detects a mismatch relative to that l
 2. Transfer only the reviewed JSON as `other.json`. Run `python dist\pathmatrix.pyz review other.json` and `python dist\pathmatrix.pyz compare local.json other.json`. A return of 0 can mean identical failures. Confirm a mismatch with the [controlled report pair](../benchmarks/windows/README.md).
 3. Confirm a missing executable yields a reviewable report and an inconclusive verdict. Confirm redactions, extra fields, mismatched profiles and incomplete rows cannot pass as a clean comparison.
 4. Review the [terminal recording](diagnose.cast), [issue form](../.github/ISSUE_TEMPLATE/windows-report.yml), [security guidance](../SECURITY.md) and documentation. Do not include raw system logs, private reports or local build folders.
-5. The manual [Windows observations workflow](../.github/workflows/windows-observations.yml) requires a hosted repository. Review the actual OS build and ACP on each job. Local runs on one installation do not establish portability to an independent Windows installation.
+5. Run the [two-build tests](regressions.md) using the installed wheel, zipapp, extracted source ZIP and, when included, the portable kit. Check for matching results, including the known failure, reverse comparison and an unavailable executable. Confirm existing reports are preserved.
+6. On the exact commit, review the [Python matrix](../.github/workflows/test.yml) and [Windows regression jobs](../.github/workflows/regression.yml). Verify [the Action](action.md) with a passing pair, a regression and an unreliable input. Inspect the step outcomes and outputs independently. A passing harness that expects a failure can conceal a wrong exit code. Check the actual OS build and code page for each report.
 
-## Public steps requiring the owner
+## Publication after approval
 
-- Confirm the repository owner, distribution rights, license and private reporting channel. Verify the project and issue URLs in the package metadata before rebuilding.
-- Check [PyPI naming restrictions](https://docs.pypi.org/project-management/choosing-a-name/) and the [project API](https://pypi.org/pypi/pathmatrix/json) again. A missing listing does not reserve the name. Other software already uses the name PathMatrix, so keep the Windows CLI testing description prominent.
-- With explicit publication approval, push the reviewed repository and run the Windows tests, including the manual workflow. Review the results before tagging the exact tested commit `v0.1.0rc1`. Create a GitHub **pre-release** using [the draft notes](release-notes.md).
-- On the first upload, configure a [pending publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/) on PyPI for project `pathmatrix`, owner `deshbylight`, repo `PathMatrix`, workflow `publish.yml` and environment `pypi`. Restrict this GitHub environment to the reviewed release tag.
-- Dispatch [the publishing workflow](../.github/workflows/publish.yml) on tag `v0.1.0rc1` with the lowercase SHA-256 digest of the local `SHA256SUMS.txt` file. The first job verifies the released distributions. Only the separate publishing job can request an OIDC token. For a new release, update the version, tag and environment rule first.
-- After publication, download the real artifacts and compare digests. Repeat installation from the channel in a clean environment with `python -m pip install "pathmatrix==0.1.0rc1"`. Run the demo and the two-party transfer check. Treat a failed upload or mismatched asset as unresolved until verified. Never overwrite published versions.
+The manual archive study in `archive-check.yml` deliberately pins the historical 0.1.0rc1 wheel and digest for reproducibility. Use the checks above to verify the new build.
+
+1. Check the release notes, license, distribution rights, private reporting channel and package URLs. Verify that the tag, GitHub release and [PyPI version](https://pypi.org/pypi/pathmatrix/json) are available for this release. If a partial publication already exists, reconcile its files with the reviewed manifest before proceeding. Never replace a published tag or distribution.
+2. Land the reviewed changes on the default branch. If the commit or release text changes, repeat the build and verification on the final commit. Keep its SHA and manifest together. Check the existing Trusted Publisher on the PyPI project `pathmatrix` for `deshbylight/PathMatrix`, workflow `publish.yml` and environment `pypi`. Restrict the GitHub environment to the exact release tag `v0.2.0`, preserving other protections. A rule for the previous tag alone blocks the new deployment.
+3. Tag that exact commit `v0.2.0`. Verify the tag resolves to the recorded SHA. Tagging also makes the root Action addressable. Test it from a consumer workflow using the tag and a trusted fixture. Check the results before announcing it.
+4. Create the GitHub release using the [draft notes](release-notes.md), adjusted to match the supplied assets. Attach the reviewed files and `SHA256SUMS.txt`. Download them again and check every digest against the local manifest.
+5. Dispatch [publish.yml](../.github/workflows/publish.yml) explicitly on the tag `v0.2.0`. Supply the output of `(Get-FileHash .\dist\SHA256SUMS.txt -Algorithm SHA256).Hash.ToLowerInvariant()` as `manifest_sha256`. The read-only job verifies the manifest and the two distributions. Only the publishing job has OIDC permission.
+6. Download the wheel and source distribution from PyPI. Confirm their hashes, project metadata and provenance. Repeat installation in a clean environment with `python -m pip install --no-cache-dir "pathmatrix==0.2.0"`. Run the demo and regression checks. Record the links and digests for the published artifacts.

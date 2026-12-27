@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0
+
+- Add a [GitHub Action](docs/action.md) for live checks and offline comparisons, including status, counts, job summaries and optional local JSON.
+- Reproduce [Windows curl filename conversion](docs/curl-windows.md) by rebuilding the same version with Unicode enabled and disabled.
 
 - Run one scenario against two executables with `check`. Compare individual outcomes, record SHA-256 digests and optional version numbers, and save a path-free JSON diff.
 - Use `compare --fail-on regression` for compatible saved v1 reports. The default still signals changes in either direction. Both commands support `--json`.

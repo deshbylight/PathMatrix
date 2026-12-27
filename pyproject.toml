@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pathmatrix"
-version = "0.1.0rc1"
+version = "0.2.0"
 requires-python = ">=3.11"
 description = "Check Windows CLI output filenames and file contents, even on exit code zero."
 readme = "PYPI.md"

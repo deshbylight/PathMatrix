@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .check import check_command
 from .compare import compare_files, review_file
 from .diagnostics import PRESETS, collect, describe
 from .runner import LABELS, resolve, run, select_cases
@@ -76,6 +77,17 @@ def _parser() -> argparse.ArgumentParser:
     comparison = commands.add_parser("compare", help="compare two saved v1 reports offline")
     comparison.add_argument("before", type=Path)
     comparison.add_argument("after", type=Path)
+    comparison.add_argument("--fail-on", choices=("change", "regression"), default="change",
+                            help="exit 1 for any change (default) or only PASS to FAIL")
+    comparison.add_argument("--json", action="store_true", help="print a machine-readable diff")
+    check = commands.add_parser("check", help="run one matrix against two trusted builds and fail on regressions")
+    check.add_argument("config", metavar="SCENARIO", help="ffmpeg, tar, or trusted file.toml")
+    check.add_argument("--baseline", type=Path, required=True, help="path to the reference executable")
+    check.add_argument("--candidate", type=Path, required=True, help="path to the build under test")
+    check.add_argument("--case", help="run this case and its matching ASCII control")
+    check.add_argument("--repeat", type=int, default=2, help="1 to 20 repetitions per build (default 2)")
+    check.add_argument("--report", metavar="NEW.json", type=Path, help="write the sanitized diff to a new file")
+    check.add_argument("--json", action="store_true", help="print only the machine-readable diff on stdout")
     diagnostic = commands.add_parser("diagnose", help="run a fixed Windows check twice and save a local JSON report")
     diagnostic.add_argument("preset", choices=PRESETS, nargs="?", default="tar")
     diagnostic.add_argument("--report", metavar="NEW.json", type=Path,
@@ -142,7 +154,9 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         if args.action == "compare":
-            return compare_files(args.before, args.after)
+            return compare_files(args.before, args.after, fail_on=args.fail_on, json_output=args.json)
+        if args.action == "check":
+            return check_command(args)
         if args.action == "review":
             return review_file(args.file)
         if args.action == "diagnose":

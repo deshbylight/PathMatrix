@@ -1,4 +1,4 @@
-PathMatrix 0.1.0rc1 for Windows x64
+PathMatrix 0.2.0 for Windows x64
 ====================================
 
 ENGLISH

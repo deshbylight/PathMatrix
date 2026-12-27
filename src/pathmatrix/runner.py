@@ -147,7 +147,7 @@ def _inspect(folder: Workspace, case: Case, row: dict, acp: int | None) -> None:
         _set(row, "PASS", "ok")
 
 
-def _execute(exe: str, case: Case, row: dict, acp: int | None) -> None:
+def _execute(exe: str, case: Case, row: dict, acp: int | None, *, show_retained=True) -> None:
     args = [arg.replace("{output}", case.filename) for arg in case.spec.args]
     folder = Workspace()
     keep = False
@@ -176,7 +176,10 @@ def _execute(exe: str, case: Case, row: dict, acp: int | None) -> None:
             if not keep:
                 row["observation"] = row.get("reason", "interrupted")
                 _set(row, "INCONCLUSIVE", "workspace_retained")
-            print(f"Local only: inspect retained workspace {folder.root}", file=sys.stderr)
+            if show_retained:
+                print(f"Local only: inspect retained workspace {folder.root}", file=sys.stderr)
+            else:
+                print("A test workspace was retained. Check the local temporary directory.", file=sys.stderr)
 
 
 def _reconcile(rows: list[dict]) -> None:
@@ -224,7 +227,7 @@ def environment_info() -> dict:
             "python": platform.python_version(), "python_bits": ctypes.sizeof(ctypes.c_void_p) * 8}
 
 
-def run(cases: list[Case], repeat: int) -> dict:
+def run(cases: list[Case], repeat: int, *, show_retained=True) -> dict:
     environment = environment_info()
     acp = environment["process_ansi_code_page"]
     rows = []
@@ -257,7 +260,7 @@ def run(cases: list[Case], repeat: int) -> dict:
                 _set(row, "INCONCLUSIVE", "skipped_bad_control")
             else:
                 try:
-                    _execute(exe, case, row, acp)
+                    _execute(exe, case, row, acp, show_retained=show_retained)
                 except (OSError, ValueError, subprocess.SubprocessError):
                     _set(row, "ERROR", "workspace_or_validation_error")
             row["duration_ms"] = round((time.monotonic() - start) * 1000)

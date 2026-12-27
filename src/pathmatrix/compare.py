@@ -8,7 +8,7 @@ import stat
 import sys
 
 from .runner import LABELS
-from .diagnostics import InvalidDiagnostic, describe, validate
+from .diagnostics import InvalidDiagnostic, _REASONS, describe, validate
 
 _LIMIT = 8 * 1024 * 1024
 _ROLES = {"output_filename": "output", "working_directory": "cwd"}
@@ -93,7 +93,7 @@ def _validate_outcome(row):
     _require((row["status"] == "PASS") == (reason == "ok"))
 
 
-def _index(report):
+def _index(report, *, stable=False):
     _require(report["status"] in ("PASS", "FAIL"), "inconclusive or errored report")
     demo = report.get("mode") == "demo"
     _require(demo or "mode" not in report)
@@ -117,6 +117,11 @@ def _index(report):
         _require(control and control["status"] == "PASS", "missing or failed ASCII control")
         _require(all((name, role, stem, n) in index for n in range(1, repeats + 1)),
                  "incomplete repetitions")
+        if stable and run > 1:
+            first = index[name, role, stem, 1]
+            row = index[name, role, stem, run]
+            _require(all(first[k] == row[k] for k in ("expected_file", *_FIELDS)),
+                     "conflicting completed repeats")
     summary = report["summary"]
     _require(isinstance(summary, dict) and all(type(summary[k]) is int and summary[k] == counts[k]
              for k in ("PASS", "FAIL", "INCONCLUSIVE", "ERROR")), "invalid summary counts")
@@ -159,20 +164,92 @@ def review_file(path: Path) -> int:
     return 0
 
 
-def compare_files(before: Path, after: Path) -> int:
-    """Return 0 for equal observations, 1 for changes and 2 for an invalid comparison."""
+def _observation(row):
+    status, reason = row["status"], row["reason"]
+    _require(status in ("PASS", "FAIL"), "inconclusive or errored case")
+    # Older, non-diagnostic reports can contain free-form content-check reasons.
+    return {"status": status, "reason": reason if reason in _REASONS[status] else "other",
+            "exit_code": row["exit_code"]}
+
+
+def diff_rows(old: list[dict], new: list[dict]) -> tuple[dict, list[dict]]:
+    """Diff validated rows in matching order. Callers supply safe case IDs.
+
+    Compare raw observations so changed failure details remain detectable, but
+    do not serialize filenames. Each repetition is counted independently.
+    """
+    _require(old and len(old) == len(new), "different or empty case sets")
+    rows = []
+    counts = Counter()
+    for a, b in zip(old, new):
+        _require((a["case_id"], a["run"]) == (b["case_id"], b["run"]),
+                 "misaligned cases")
+        before, after = _observation(a), _observation(b)
+        fields = [k for k in _FIELDS if a[k] != b[k]]
+        if before["status"] != after["status"]:
+            outcome = "regression" if after["status"] == "FAIL" else "fix"
+        elif before["status"] == "FAIL":
+            outcome = "changed_failure" if fields else "existing_failure"
+        else:
+            outcome = "pass"
+        counts[outcome] += 1
+        rows.append({"case_id": a["case_id"], "run": a["run"], "outcome": outcome,
+                     "before": before, "after": after, "changed_fields": fields})
+    summary = {"total": len(rows), "unchanged_passes": counts["pass"],
+               "existing_failures": counts["existing_failure"],
+               "changed_failures": counts["changed_failure"],
+               "fixes": counts["fix"], "regressions": counts["regression"],
+               "changed": counts["regression"] + counts["fix"] + counts["changed_failure"]}
+    return summary, rows
+
+
+def _ordered(index, keys):
+    """Do not echo arbitrary filter names from a saved report."""
+    aliases = {}
+    rows = []
+    for key in keys:
+        row = index[key]
+        if key[0] not in _PUBLIC:
+            alias = aliases.setdefault(key[:3], f"custom-{len(aliases) + 1}")
+            row = {**row, "case_id": alias}
+        rows.append(row)
+    return rows
+
+
+def compare_files(before: Path, after: Path, *, fail_on: str = "change",
+                  json_output: bool = False) -> int:
+    """Return 1 for the selected policy, 2 for invalid inputs and 0 otherwise."""
+    error = None
     try:
+        _require(fail_on in ("change", "regression"), "invalid comparison policy")
         left, right = _read(before), _read(after)
-        old, new = _index(left), _index(right)
+        stable = fail_on == "regression"
+        old, new = _index(left, stable=stable), _index(right, stable=stable)
         _require(left.get("mode") == right.get("mode"), "different report modes")
         _require(old.keys() == new.keys(), "different case sets or repeat counts")
         _require(all(row["expected_file"] == new[k]["expected_file"] for k, row in old.items()),
                  "different expected filenames")
+        keys = sorted(old)
+        summary, rows = diff_rows(_ordered(old, keys), _ordered(new, keys))
     except (InvalidDiagnostic, _Invalid) as exc:
-        print(f"Cannot compare: {exc}.", file=sys.stderr)
-        return 2
+        error = str(exc)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
-        print("Cannot compare: unreadable or malformed v1 report.", file=sys.stderr)
+        error = "unreadable or malformed v1 report"
+    if error:
+        status, code, summary, rows = "INCONCLUSIVE", 2, None, []
+    else:
+        blocked = summary["regressions" if stable else "changed"] > 0
+        status, code = ("FAIL", 1) if blocked else ("PASS", 0)
+    if json_output:
+        result = {"schema_version": 1, "mode": "compare", "status": status,
+                  "fail_on": fail_on if fail_on in ("change", "regression") else None,
+                  "summary": summary, "results": rows}
+        if error:
+            result["error"] = error
+        print(json.dumps(result, separators=(",", ":")))
+        return code
+    if error:
+        print(f"Cannot compare: {error}.", file=sys.stderr)
         return 2
 
     _metadata(left, right)
@@ -185,23 +262,27 @@ def compare_files(before: Path, after: Path) -> int:
             print(f"{label}: Windows {env['os_version']}, Python {env['python']} "
                   f"({env['python_bits']}-bit), system ACP {env['system_ansi_code_page']}, "
                   f"runner ACP {env['process_ansi_code_page']}, {tools}")
-    changed = improved = regressed = 0
-    for key in sorted(old):
-        a, b = old[key], new[key]
-        fields = [k for k in _FIELDS if a[k] != b[k]]
+    changed = summary["changed"]
+    shown = 0
+    for key, row in zip(keys, rows):
+        fields = row["changed_fields"]
         if not fields:
             continue
-        changed += 1
-        improved += a["status"] == "FAIL" and b["status"] == "PASS"
-        regressed += a["status"] == "PASS" and b["status"] == "FAIL"
-        if changed <= 20:
-            label = a["case_id"] if key[0] in _PUBLIC else "custom case"
-            print(f"  #{key[3]} {label}  {a['status']} -> {b['status']}  ({', '.join(fields)})")
-            if diagnostics:
-                print(f"    {a['reason']} -> {b['reason']}, expected {a['expected_file']!r}, "
-                      f"found {a['actual_file']!r} -> {b['actual_file']!r}")
+        if shown == 20:
+            break
+        shown += 1
+        a, b = old[key], new[key]
+        label = a["case_id"] if key[0] in _PUBLIC else "custom case"
+        print(f"  #{key[3]} {label}  {a['status']} -> {b['status']}  ({', '.join(fields)})")
+        if diagnostics:
+            print(f"    {a['reason']} -> {b['reason']}, expected {a['expected_file']!r}, "
+                  f"found {a['actual_file']!r} -> {b['actual_file']!r}")
     if changed > 20:
         print(f"  ... {changed - 20} more changes")
     print(f"Failed cases: {left['summary']['FAIL']} -> {right['summary']['FAIL']}")
-    print(f"Compared: {len(old)}, changed: {changed}, FAIL -> PASS: {improved}, PASS -> FAIL: {regressed}")
-    return int(changed > 0)
+    print(f"Compared: {len(old)}, changed: {changed}, FAIL -> PASS: {summary['fixes']}, "
+          f"PASS -> FAIL: {summary['regressions']}")
+    if stable:
+        print(f"Regression check: {status}, existing failures: {summary['existing_failures']}, "
+              f"changed failures: {summary['changed_failures']}")
+    return code

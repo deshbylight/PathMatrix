@@ -8,12 +8,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from pathmatrix.compare import compare_files
+from pathmatrix.compare import compare_files, diff_rows
 
 
 CASES = Path(__file__).resolve().parents[1] / "docs" / "cases"
 TAR = CASES / "windows-tar-0.1.0a1.json"
 FFMPEG = CASES / "windows-ffmpeg-0.1.0a1.json"
+ACP = CASES.parents[1] / "benchmarks" / "windows" / "acp"
 
 
 class CompareTests(unittest.TestCase):
@@ -33,6 +34,114 @@ class CompareTests(unittest.TestCase):
     def save(self, data):
         self.output.write_text(json.dumps(data), encoding="utf-8")
         return self.output
+
+    def json_result(self, before, after, code, policy="regression"):
+        stdout, stderr = StringIO(), StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr), \
+                patch("subprocess.run", side_effect=AssertionError):
+            actual = compare_files(before, after, fail_on=policy, json_output=True)
+        self.assertEqual(stderr.getvalue(), "")
+        self.assertNotIn("PRIVATE", stdout.getvalue())
+        self.assertEqual(len(stdout.getvalue().splitlines()), 1)
+        data = json.loads(stdout.getvalue())
+        self.assertEqual(actual, code, data.get("error"))
+        self.assertEqual(data["mode"], "compare")
+        self.assertEqual(data["schema_version"], 1)
+        self.assertEqual(data["fail_on"], policy)
+        self.assertEqual(data["status"], ("PASS", "FAIL", "INCONCLUSIVE")[code])
+        return data
+
+    def test_regression_policy_on_recorded_acp_runs(self):
+        baseline, fixed = ACP / "default.json", ACP / "UTF-8.json"
+        improved = self.json_result(baseline, fixed, 0)
+        self.assertEqual(improved["summary"], {
+            "total": 16, "unchanged_passes": 12, "existing_failures": 0,
+            "changed_failures": 0, "fixes": 4, "regressions": 0, "changed": 4,
+        })
+        self.assertEqual([r["outcome"] for r in improved["results"]].count("fix"), 4)
+        self.assertEqual(self.json_result(fixed, baseline, 1)["summary"]["regressions"], 4)
+        self.assertEqual(self.json_result(baseline, fixed, 1, "change")["summary"],
+                         improved["summary"])
+        changed = self.json_result(baseline, ACP / "en-US.json", 0)
+        self.assertEqual(changed["summary"]["changed_failures"], 4)
+        self.assertEqual(changed["summary"]["regressions"], 0)
+        self.assertEqual(self.json_result(baseline, baseline, 0)["summary"]["existing_failures"], 4)
+
+    def test_human_gate_separates_status_from_number_of_changes(self):
+        baseline, fixed = ACP / "default.json", ACP / "UTF-8.json"
+        stream = StringIO()
+        with redirect_stdout(stream):
+            self.assertEqual(compare_files(baseline, fixed, fail_on="regression"), 0)
+        self.assertIn("Regression check: PASS", stream.getvalue())
+        self.assertIn("changed: 4, FAIL -> PASS: 4, PASS -> FAIL: 0", stream.getvalue())
+
+    def test_equal_totals_do_not_mask_regressions(self):
+        for r in self.report["results"]:
+            if r["case_id"] == "tar-output-accent":
+                r.update(actual_file=r["expected_file"], exact_name=True, status="PASS", reason="ok")
+            elif r["case_id"] == "tar-output-cyrillic":
+                r.update(actual_file=None, exact_name=False, status="FAIL", reason="nonzero_exit",
+                         exit_code=1, content_ok=None)
+        self.report["results"].reverse()
+        result = self.json_result(TAR, self.save(self.report), 1)
+        self.assertEqual(result["summary"], {
+            "total": 28, "unchanged_passes": 18, "existing_failures": 6,
+            "changed_failures": 0, "fixes": 2, "regressions": 2, "changed": 4,
+        })
+        self.assertEqual(len(result["results"]), 28)
+        regressions = [r for r in result["results"] if r["outcome"] == "regression"]
+        self.assertEqual([(r["case_id"], r["run"]) for r in regressions],
+                         [("tar-output-cyrillic", 1), ("tar-output-cyrillic", 2)])
+        self.assertEqual(regressions[0]["before"], {"status": "PASS", "reason": "ok",
+                                                   "exit_code": 0})
+        self.assertEqual(regressions[0]["after"], {"status": "FAIL", "reason": "nonzero_exit",
+                                                  "exit_code": 1})
+        self.assertIn("content_ok", regressions[0]["changed_fields"])
+
+    def test_gate_requires_stable_repetitions(self):
+        r = next(r for r in self.report["results"] if r["reason"] == "wrong_name")
+        r["actual_file"] = "PRIVATE-conflicting-name"
+        path = self.save(self.report)
+        self.check(TAR, path, 1)  # legacy mode can still inspect an individual change
+        for pair in ((TAR, path), (path, TAR), (path, path)):
+            data = self.json_result(*pair, 2)
+            self.assertIn("repeat", data["error"])
+            self.assertIsNone(data["summary"])
+            self.assertEqual(data["results"], [])
+
+    def test_inconclusive_or_unreadable_json_never_passes_gate(self):
+        self.report["status"] = "INCONCLUSIVE"
+        path = self.save(self.report)
+        for end in (path, path.with_name("PRIVATE-missing.json"), FFMPEG):
+            result = self.json_result(TAR, end, 2)
+            self.assertIn("error", result)
+            self.assertEqual(result["results"], [])
+        self.output.write_text('{"schema_version":1,"schema_version":1}', encoding="utf-8")
+        self.assertIn("duplicate", self.json_result(TAR, self.output, 2)["error"])
+
+    def test_custom_values_and_content_errors_are_private(self):
+        self.report["environment"]["python"] = "PRIVATE-build"
+        self.report["program_versions"] = {"PRIVATE-filter": "PRIVATE-version"}
+        for r in self.report["results"]:
+            r.update(filter="PRIVATE-filter",
+                     case_id=r["case_id"].replace("tar-", "PRIVATE-filter-", 1))
+            if r["reason"] == "wrong_name":
+                r.update(actual_file=r["expected_file"], exact_name=True,
+                         content_ok=False, reason="PRIVATE-details")
+        path = self.save(self.report)
+        result = self.json_result(path, path, 0)
+        self.assertNotIn(".tar", json.dumps(result))
+        ids = {(r["case_id"], r["run"]) for r in result["results"]}
+        self.assertEqual(len(ids), 28)
+        self.assertTrue(all(name.startswith("custom-") for name, run in ids))
+        self.assertIn("other", {r["before"]["reason"] for r in result["results"]})
+
+    def test_diff_rejects_misaligned_or_incomplete_rows(self):
+        first, second = self.report["results"][:2]
+        for before, after in (([], []), ([first], []), ([first], [second]),
+                              ([first], [dict(first, status="INCONCLUSIVE")])):
+            with self.assertRaises(ValueError):
+                diff_rows(before, after)
 
     def test_existing_failures_can_match(self):
         for path, count in ((TAR, 28), (FFMPEG, 48)):

@@ -1,0 +1,67 @@
+name: PathMatrix
+description: Detect new Windows filename and content failures across two builds or two saved reports.
+author: deshbylight
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  scenario:
+    description: 'Live check: tar, ffmpeg or a trusted TOML file.'
+  baseline:
+    description: Reference executable path for a live check.
+  candidate:
+    description: Candidate executable path for a live check.
+  case:
+    description: Optional live case ID. The matching ASCII control runs too.
+  repeat:
+    description: Repetitions per build from 1 to 20. Defaults to 2 for live checks.
+  before-report:
+    description: 'Offline comparison: reference v1 report.'
+  after-report:
+    description: 'Offline comparison: candidate v1 report.'
+  report:
+    description: Optional new .json file for the diff in an existing directory.
+outputs:
+  status:
+    description: PASS, FAIL or INCONCLUSIVE.
+    value: ${{ steps.gate.outputs.status }}
+  exit-code:
+    description: '0 for no regression, 1 for a regression, 2 for an unreliable comparison.'
+    value: ${{ steps.gate.outputs.exit-code }}
+  regressions:
+    description: Number of newly failing observations, empty if inconclusive.
+    value: ${{ steps.gate.outputs.regressions }}
+  fixes:
+    description: Number of newly passing observations, empty if inconclusive.
+    value: ${{ steps.gate.outputs.fixes }}
+  existing-failures:
+    description: Unchanged failures, empty if inconclusive.
+    value: ${{ steps.gate.outputs.existing-failures }}
+  changed-failures:
+    description: Failures with different details, empty if inconclusive.
+    value: ${{ steps.gate.outputs.changed-failures }}
+  total:
+    description: Number of paired observations, empty if inconclusive.
+    value: ${{ steps.gate.outputs.total }}
+  report-written:
+    description: True only when this step wrote a new report.
+    value: ${{ steps.gate.outputs.report-written }}
+runs:
+  using: composite
+  steps:
+    - name: Check PathMatrix regressions
+      id: gate
+      shell: pwsh
+      env:
+        PM_SCENARIO: ${{ inputs.scenario }}
+        PM_BASELINE: ${{ inputs.baseline }}
+        PM_CANDIDATE: ${{ inputs.candidate }}
+        PM_CASE: ${{ inputs.case }}
+        PM_REPEAT: ${{ inputs.repeat }}
+        PM_BEFORE: ${{ inputs.before-report }}
+        PM_AFTER: ${{ inputs.after-report }}
+        PM_REPORT: ${{ inputs.report }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $false
+        python -I -B (Join-Path $env:GITHUB_ACTION_PATH 'tools/github_action.py')
+        exit $LASTEXITCODE

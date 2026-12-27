@@ -34,18 +34,40 @@ jobs:
         id: candidate
         with:
           python-version: '3.14'
-      - run: python -m pip install .
-      - name: Confirm that a known regression blocks and its reverse passes
+      - name: Reject a known regression
+        id: broken
+        uses: ./
+        continue-on-error: true
+        with:
+          before-report: benchmarks/windows/acp/UTF-8.json
+          after-report: benchmarks/windows/acp/default.json
+          report: broken.json
+      - name: Accept the reverse change
+        id: fixed
+        uses: ./
+        with:
+          before-report: benchmarks/windows/acp/default.json
+          after-report: benchmarks/windows/acp/UTF-8.json
+      - name: Reject an unavailable executable
+        id: missing
+        uses: ./
+        continue-on-error: true
+        with:
+          scenario: tar
+          baseline: ${{ steps.candidate.outputs.python-path }}
+          candidate: ./intentionally-absent.exe
+      - name: Verify the three Action outcomes
         shell: pwsh
+        env:
+          BAD: ${{ steps.broken.outcome }}/${{ steps.broken.outputs.status }}/${{ steps.broken.outputs.exit-code }}/${{ steps.broken.outputs.regressions }}/${{ steps.broken.outputs.report-written }}
+          GOOD: ${{ steps.fixed.outcome }}/${{ steps.fixed.outputs.status }}/${{ steps.fixed.outputs.exit-code }}/${{ steps.fixed.outputs.fixes }}
+          UNKNOWN: ${{ steps.missing.outcome }}/${{ steps.missing.outputs.status }}/${{ steps.missing.outputs.exit-code }}/${{ steps.missing.outputs.total }}
         run: |
-          $PSNativeCommandUseErrorActionPreference = $false
-          $good = 'benchmarks/windows/acp/UTF-8.json'
-          $bad = 'benchmarks/windows/acp/default.json'
-          python -m pathmatrix compare $good $bad --fail-on regression
-          if ($LASTEXITCODE -ne 1) { throw 'Regression missed' }
-          python -m pathmatrix compare $bad $good --fail-on regression
-          if ($LASTEXITCODE -ne 0) { throw 'A fix was blocked' }
-      - name: Check tarfile in CPython 3.11 and 3.14
+          if ($env:BAD -ne 'failure/FAIL/1/4/true') { throw "Regression missed ($env:BAD)" }
+          if ($env:GOOD -ne 'success/PASS/0/4') { throw "Fix blocked ($env:GOOD)" }
+          if ($env:UNKNOWN -ne 'failure/INCONCLUSIVE/2/') { throw "Invalid comparison accepted ($env:UNKNOWN)" }
+          if ((Get-Content -Raw broken.json | ConvertFrom-Json).summary.regressions -ne 4) { throw 'Wrong JSON' }
+      - name: Verify the two interpreter paths
         if: inputs.pair != 'curl'
         shell: pwsh
         env:
@@ -53,8 +75,15 @@ jobs:
           AFTER: ${{ steps.candidate.outputs.python-path }}
         run: |
           if (!$env:BEFORE -or !$env:AFTER -or $env:BEFORE -eq $env:AFTER) { throw 'Expected two Python installations' }
-          python -m pathmatrix check benchmarks/windows/tarfile.toml --baseline $env:BEFORE --candidate $env:AFTER --report diff.json
-          exit $LASTEXITCODE
+      - name: Check tarfile in CPython 3.11 and 3.14
+        if: inputs.pair != 'curl'
+        id: tarfile
+        uses: ./
+        with:
+          scenario: benchmarks/windows/tarfile.toml
+          baseline: ${{ steps.baseline.outputs.python-path }}
+          candidate: ${{ steps.candidate.outputs.python-path }}
+          report: diff.json
       - name: Create a synthetic file and a local-only curl scenario
         if: inputs.pair == 'curl'
         run: python tools/prepare_curl.py local-curl
@@ -76,7 +105,7 @@ jobs:
           } finally {
             $zip.Dispose()
           }
-      - name: Check Windows curl against curl for Windows
+      - name: Locate Windows curl and curl for Windows
         if: inputs.pair == 'curl'
         shell: pwsh
         run: |
@@ -88,23 +117,19 @@ jobs:
             & $exe -q --version
             if ($LASTEXITCODE -ne 0) { throw 'Could not identify curl build' }
           }
-          python -m pathmatrix check local-curl/curl.toml --baseline $before --candidate $after --report diff.json
-          exit $LASTEXITCODE
-      - name: Show the comparison even if the gate blocks
-        if: always() && hashFiles('diff.json') != ''
-        shell: pwsh
-        run: |
-          $diff = Get-Content -Raw diff.json | ConvertFrom-Json
-          $s = $diff.summary
-          "### PathMatrix comparison · $($diff.status)" >> $env:GITHUB_STEP_SUMMARY
-          if ($null -eq $s) {
-            "Inconclusive. See the failed step for the reason." >> $env:GITHUB_STEP_SUMMARY
-          } else {
-            "File versions $($diff.baseline.file_version) → $($diff.candidate.file_version)" >> $env:GITHUB_STEP_SUMMARY
-            "Observations $($s.total) · Regressions $($s.regressions) · Fixes $($s.fixes) · Existing failures $($s.existing_failures) · Changed failures $($s.changed_failures)" >> $env:GITHUB_STEP_SUMMARY
-          }
+          "CURL_BASELINE=$before" >> $env:GITHUB_ENV
+          "CURL_CANDIDATE=$after" >> $env:GITHUB_ENV
+      - name: Check Windows curl against curl for Windows
+        if: inputs.pair == 'curl'
+        id: curl
+        uses: ./
+        with:
+          scenario: local-curl/curl.toml
+          baseline: ${{ env.CURL_BASELINE }}
+          candidate: ${{ env.CURL_CANDIDATE }}
+          report: diff.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && hashFiles('diff.json') != ''
+        if: always() && (steps.tarfile.outputs.report-written == 'true' || steps.curl.outputs.report-written == 'true')
         with:
           name: ${{ inputs.pair || 'tarfile' }}-diff-${{ matrix.os }}
           path: diff.json

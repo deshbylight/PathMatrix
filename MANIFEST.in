@@ -1,4 +1,4 @@
-include LICENSE README.md PYPI.md START-RU.md CHANGELOG.md CONTRIBUTING.md SECURITY.md pm.py
+include LICENSE README.md PYPI.md START-RU.md CHANGELOG.md CONTRIBUTING.md SECURITY.md pm.py action.yml
 recursive-include docs *.md *.txt *.json *.cast
 recursive-include docs/cases *.jsonl
 recursive-include examples *.py *.toml

@@ -20,7 +20,7 @@ VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["
 PREFIX = f"pathmatrix-{VERSION}"
 FILES = (
     "README.md", "PYPI.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "START-RU.md",
-    ".gitignore", ".gitattributes", "LICENSE", "MANIFEST.in", "pm.py", "pyproject.toml",
+    ".gitignore", ".gitattributes", "LICENSE", "MANIFEST.in", "pm.py", "pyproject.toml", "action.yml",
 )
 # These folders are part of the public tree. Never package a workspace by globbing its root.
 GLOBS = (

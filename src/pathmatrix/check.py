@@ -154,17 +154,21 @@ def _show(result: dict) -> None:
     print("FAIL: new failures detected." if s["regressions"] else "PASS: no new failures.")
 
 
+def validate_destination(dest: Path) -> None:
+    reserved = os.path.isreserved(dest) if hasattr(os.path, "isreserved") else dest.is_reserved()
+    if (reserved or dest.suffix.lower() != ".json" or dest.is_symlink()
+            or dest.exists() or not dest.parent.is_dir()):
+        raise ValueError("use a new .json file in an existing directory")
+
+
 def check_command(args) -> int:
     result = {"schema_version": 1, "pathmatrix_version": __version__,
               "mode": "check", "fail_on": "regression"}
-    dest = args.report
+    dest = None
     try:
-        if dest is not None:
-            reserved = os.path.isreserved(dest) if hasattr(os.path, "isreserved") else dest.is_reserved()
-            if (reserved or dest.suffix.lower() != ".json" or dest.is_symlink()
-                    or dest.exists() or not dest.parent.is_dir()):
-                dest = None
-                raise ValueError("use a new .json file in an existing directory")
+        if args.report is not None:
+            validate_destination(args.report)
+            dest = args.report
         _check(args, result)
     except ValueError as exc:
         _problem(result, str(exc))

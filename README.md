@@ -23,6 +23,8 @@ FAIL         #1 tar-output-macron  wrong_name
 
 Here `exit 0` belongs to tar. PathMatrix exits **1** for the mismatch. Two passes mean your build preserved both names. Exit **2** means the test could not give a reliable answer. The check uses synthetic files and uploads nothing.
 
+**Can a build change fix it?** On the same Windows host, [relinking bsdtar 3.8.12 with a UTF-8 manifest](docs/bsdtar-windows.md) raised the pass count from 20/28 to 28/28. Reversing the comparison caught eight regressions.
+
 **What did your machine write?** [Share the two case results](https://github.com/deshbylight/PathMatrix/issues/new?template=windows-report.yml) if you like. A pass on a UTF-8 system is especially useful. Leave out paths and raw logs.
 
 <details>

@@ -1,115 +1,85 @@
-# PathMatrix · Windows CLI output path testing
+# PathMatrix
 
-[Download 0.1.0rc1 for Windows](https://github.com/deshbylight/PathMatrix/releases/tag/v0.1.0rc1) · [Windows checks](https://github.com/deshbylight/PathMatrix/actions/workflows/test.yml) · [Report a finding](https://github.com/deshbylight/PathMatrix/issues/new/choose)
+**Catch Windows command-line tools that write a file under the wrong name, even when they exit successfully.** PathMatrix checks the exit code, the actual directory entry and the file contents separately.
 
-Reproduce a Windows filename bug on another computer. Check the exit code, **actual directory entry** and file contents, then compare two reviewed JSON reports offline.
+On a Windows machine with bsdtar 3.8.9, the requested archive was `Ā.tar`. Here is what [the test found](docs/cases/tar.md).
 
 ```text
-FAIL         #1 libvmaf-output-cyrillic  wrong_name
-  expected 'отчёт.json'  found 'РѕС‚С‡С‘С‚.json'  exit 0  valid content: True
+PASS         #1 tar-output-ascii  ok
+FAIL         #1 tar-output-macron  wrong_name
+  expected 'Ā.tar'  found 'A.tar'  exit 0  valid content: True
 ```
 
-This happened with [one FFmpeg build](docs/cases/ffmpeg.md). The same binary can behave differently on another machine.
+## Try it on Windows
 
-[Быстрый старт на русском](START-RU.md) · [Scenarios and JSON](docs/reference.md) · [Tar case study](docs/cases/tar.md) · [Windows observations](benchmarks/windows/README.md)
-
-## Send one command to the person seeing the issue
-
-Give them the verified `pathmatrix.pyz` file and the exact command below. It runs the Windows system archiver with generated inputs. It needs Python 3.11+ and no installation of PathMatrix.
+In PowerShell with Python 3.11+ and a fresh virtual environment, install the [release candidate from PyPI](https://pypi.org/project/pathmatrix/0.1.0rc1/) and try the same two cases.
 
 ```powershell
-python .\pathmatrix.pyz diagnose tar
+python -m pip install "pathmatrix==0.1.0rc1"
+python -m pathmatrix replay tar --case tar-output-macron
 ```
 
-**Without Python** on Windows x64, extract the complete portable ZIP in a writable folder and double-click `Diagnose-Tar.cmd`. For FFmpeg use `Diagnose-FFmpeg.cmd` or substitute `ffmpeg` for `tar`. A trusted FFmpeg build with the libvmaf and psnr filters must already be on PATH.
+The `exit 0` above belongs to tar. PathMatrix returns 1 for the detected mismatch. A passing result is useful too. Your build may preserve the name. The test generates a synthetic file, uses the Windows system archiver and uploads nothing.
 
-The report stays local. Review it with `python .\pathmatrix.pyz review pathmatrix-tar.json` and open the JSON before sharing. Only send the reviewed file or a short summary if you choose. Never send private inputs or raw logs. See the [field guide](docs/reporting.md) and [recorded terminal demo](docs/diagnose.cast).
+<details>
+<summary>Need a clean Python environment?</summary>
 
-## Compare the returned report
+In an empty folder, run `python -m venv .venv`. Use `.\.venv\Scripts\python.exe` in place of `python` in the commands here. You can also use the [portable kit](https://github.com/deshbylight/PathMatrix/releases/tag/v0.1.0rc1) without setting up Python.
 
-Save their reviewed copy as `other.json`. Run the same preset locally. From the source directory, run the following in PowerShell.
+</details>
+
+**No Python installed?** Download the [Windows x64 ZIP](https://github.com/deshbylight/PathMatrix/releases/download/v0.1.0rc1/pathmatrix-0.1.0rc1-windows-x64.zip), check [SHA-256](https://github.com/deshbylight/PathMatrix/releases/download/v0.1.0rc1/SHA256SUMS.txt), extract the whole archive and read `START.txt`. Run `Diagnose-Tar.cmd` to run the full diagnostic. The kit is unsigned.
+
+[Single-file Python version](https://github.com/deshbylight/PathMatrix/releases/download/v0.1.0rc1/pathmatrix.pyz) · [All downloads](https://github.com/deshbylight/PathMatrix/releases/tag/v0.1.0rc1) · [Quick start in Russian](START-RU.md)
+
+## Compare two computers
+
+Run these commands in a new writable directory. The tar diagnostic checks seven names as output filenames and working directories. It repeats each check twice.
 
 ```powershell
-python .\pm.py diagnose tar --report local.json
-python .\pm.py review other.json
-python .\pm.py compare local.json other.json
+python -m pathmatrix diagnose tar --report local.json
+python -m pathmatrix review local.json
 ```
 
-Each diagnostic uses the fixed built-in cases twice, including ASCII controls. It writes a new report even for a missing program. An observed failure gives `diagnose` exit 1. Continue with the comparison. A comparison returning 0 can mean **both computers reproduce the same failure**. Check the failure counts. Exit 2 indicates an unreliable comparison. Existing report files are never overwritten.
+An exit code of 1 from `diagnose` means a failure was observed. Continue with the review. The JSON file stays local and existing files are preserved. Review the fields before sharing anything.
 
-## Try it in a minute
-
-Use Python 3.11+ in PowerShell. From the extracted source directory containing `pm.py`, run the offline self-test.
+Download the [four Windows runner reports](https://github.com/deshbylight/PathMatrix/releases/download/v0.1.0rc1/pathmatrix-0.1.0rc1-windows-reports.zip) and extract them beside `local.json`. Alternatively, ask a colleague to run the same diagnostic and use their reviewed report as the second file.
 
 ```powershell
-python .\pm.py demo
+python -m pathmatrix compare local.json tar-windows-2022-x64.json
 ```
 
-The demo creates eight temporary runs using Python alone. It includes a renamed file, a missing file and a corrupt file. All child processes exit with code 0. Look for `Self-test PASS: 8/8 checks matched.`
+**Eight failures on each system hid four changed results.** In [the recorded experiment](docs/windows-archives.md), `café.tar` lost its accent locally but passed on the servers. The Cyrillic filename did the reverse. Each case ran twice.
 
-If you have the local wheel, you can install the CLI in a dedicated environment. Run these commands in the directory containing the wheel. No package index or runtime dependencies are required.
+| Exit code | `diagnose` | `compare` |
+|---|---|---|
+| 0 | All checks passed | Same outcomes, possibly including failures |
+| 1 | At least one failure | Outcomes changed in either direction |
+| 2 | Inconclusive or error | Comparison unreliable |
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --no-index .\pathmatrix-0.1.0rc1-py3-none-any.whl
-.\.venv\Scripts\pathmatrix.exe demo
-```
+## Test a tool you maintain
 
-## Reproduce a finding
+- **Plug in your own CLI.** The [minimal TOML scenario](docs/reference.md#toml-v1) declares a trusted program, its output argument and a content check. Preview it with `python -m pathmatrix plan writer.toml`, then run `python -m pathmatrix run writer.toml`.
+- **Try it in CI.** The [example workflow](.github/workflows/archive-check.yml) tests Windows tar, Python’s tarfile and CMake with the same fixture. It records observed failures without blocking the build. [Read the experiment and adaptation notes](docs/windows-archives.md).
+- **Check FFmpeg.** Run `python -m pathmatrix diagnose ffmpeg` with a trusted build on PATH that includes libvmaf and psnr. [One build](docs/cases/ffmpeg.md) returned zero in all 48 runs while writing eight reports under unexpected names.
+- **Check the detector itself.** Run `python -m pathmatrix demo`. It deliberately simulates bad outputs and should print `Self-test PASS: 8/8 checks matched.`
 
-From the source directory, preview the exact cases, run the built-in Windows archiver, and repeat one case with its ASCII control. Pick fresh report names for each run.
+## Evidence and feedback
 
-```powershell
-python .\pm.py plan tar --repeat 2
-python .\pm.py run tar --repeat 2 --report tar-run.json
-python .\pm.py replay tar --case tar-output-accent
-```
+[Windows tests on Python 3.11–3.14](https://github.com/deshbylight/PathMatrix/actions/workflows/test.yml) · [Four hosted diagnostics](https://github.com/deshbylight/PathMatrix/actions/runs/52069617528) · [Direct check without PathMatrix](docs/cases/tar.md#independent-check)
 
-The optional FFmpeg checks need a trusted `ffmpeg.exe` on PATH, with `libvmaf` and `psnr`. Six frames are generated in memory. No media download is needed.
+These results come from project-run tests. We have no confirmed external deployments yet. Does your Windows build preserve `Ā.tar`? A passing result, especially on a different system code page, is as useful as a failure.
 
-```powershell
-python .\pm.py plan ffmpeg --repeat 2
-python .\pm.py run ffmpeg --repeat 2 --report ffmpeg-run.json
-python .\pm.py replay ffmpeg --case libvmaf-output-cyrillic
-python .\tools\compare_baseline.py ffmpeg-run.json
-```
+[Share a short Windows result](https://github.com/deshbylight/PathMatrix/issues/new?template=windows-report.yml) · [What to include](docs/reporting.md) · [Contribute a test](CONTRIBUTING.md)
 
-For the installed CLI, replace `python .\pm.py` with `pathmatrix` inside the activated environment. Both scenarios ship with the wheel. The historical comparison tool and its reference data are in the source distribution.
-
-| Exit | Meaning for run and replay |
-|---:|---|
-| 0 | All selected checks passed. |
-| 1 | At least one failure was observed with a working control. |
-| 2 | Some checks were inconclusive, an error occurred or the input was invalid. Inspect each row. |
-| 130 | The user interrupted the command. |
-
-## Compare saved results offline
-
-```powershell
-python .\pm.py compare benchmarks/windows/py64-tar.json benchmarks/windows/wow64-tar.json
-python .\pm.py compare benchmarks/windows/acp/default.json benchmarks/windows/acp/UTF-8.json
-```
-
-The first pair has 28 matching observations including eight failures. The second pair comes from a controlled test writer and has four changed outcomes. `compare` returns 0 for equal observations, 1 for a difference and 2 for an unreliable comparison. It never launches a program from a report.
-
-See the [comparison with other tools](benchmarks/COMPARISON-RU.md) and [changelog](CHANGELOG.md).
-
-## Results from one Windows machine
-
-Windows 10.0.26300, system ANSI code page 1251, Python 3.12.2. Each case was run twice.
-
-| Program | Runs | Passed | Wrong name with exit 0 | Nonzero exit |
-|---|---:|---:|---:|---:|
-| [FFmpeg 9.0.2, libvmaf and PSNR](docs/cases/windows-ffmpeg-0.1.0a1.json) | 48 | 40 | 8 | 0 |
-| [Windows bsdtar 3.8.9](docs/cases/windows-tar-0.1.0a1.json) | 28 | 20 | 4 | 4 |
-
-The numbers count executions, including repeats. They do not measure prevalence. All wrong-name cases passed the content checks. Both working-directory groups passed. A change in the Windows build, locale, system ANSI code page or binary can change the outcome.
+If this helped you reproduce a bug, a GitHub star helps other maintainers find the project.
 
 ## Scope and trust
 
-- Read the [scenario](examples/tar.toml) and check `plan` locally. Run only trusted TOML and programs. Each program inherits your permissions and environment. A fresh directory provides isolation from stale test outputs, with no security sandbox.
-- The CLI supports one small output file per run, up to 1 MiB for content checks. The current matrix covers the output filename and working directory. Input path handling and long paths remain outside this release candidate.
-- Reports omit raw command lines and directory paths. Review JSON before sharing. Local console output can show your executable path, custom names and any retained temporary directories.
-- Existing report files are preserved. A timeout, interruption or unexpected filesystem object can leave a test directory for manual inspection.
+- The current checks cover one small output file per run, up to 1 MiB for content checks. Input paths and long paths are outside this release.
+- Only run trusted programs and configurations. They inherit your permissions. A fresh working directory prevents stale files from confusing the result. It provides no security sandbox.
+- Reports omit raw command lines and directory paths. Local console output can include paths. Unknown names can be redacted, preventing exact comparison. A timeout or unexpected filesystem object can leave a test directory behind.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) to run tests or add a reproducer. [Build and release instructions](docs/release.md) · [Security](SECURITY.md). PathMatrix is licensed under [MIT](LICENSE). The optional bundled Python runtime has its own license notices.
+[CLI and report reference](docs/reference.md) · [Recorded demo](docs/diagnose.cast) · [From source](docs/source-examples.md) · [Build guide](docs/release.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
+
+The optional bundled Python runtime has its own license notices.

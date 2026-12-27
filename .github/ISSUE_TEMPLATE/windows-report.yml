@@ -6,7 +6,8 @@ body:
     attributes:
       value: |
         This issue is public. Sharing is optional. A short summary is enough.
-        Review the report locally with `python pm.py review FILE.json` if one was created.
+        For a full diagnostic, use `python -m pathmatrix review FILE.json` with the installed package.
+        For the two-case replay, choose the outcome below and summarize the case rows.
         Leave out private paths, raw logs, screenshots, personal files and credentials.
         For a suspected security issue, see SECURITY.md and keep the details private.
   - type: dropdown
@@ -22,7 +23,7 @@ body:
     id: outcome
     attributes:
       label: Diagnostic result
-      description: Choose the overall result, even if some individual cases differ.
+      description: Choose the overall result. For replay, select FAIL if the control passed and the test failed.
       options:
         - PASS
         - FAIL
@@ -42,7 +43,7 @@ body:
     attributes:
       label: What happened
       description: Include the counts, case ID, ASCII control, exit code and whether both repetitions agreed. For a failed launch, describe the last step that worked.
-      placeholder: The ASCII control passed. Both runs of tar-output-accent returned 0 and wrote cafe.tar instead of café.tar. The archive contents passed.
+      placeholder: The ASCII control passed. tar-output-macron returned 0 and wrote A.tar instead of Ā.tar. The archive contents passed.
     validations:
       required: true
   - type: checkboxes

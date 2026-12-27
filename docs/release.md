@@ -1,5 +1,7 @@
 # Releasing PathMatrix 0.1.0rc1
 
+This checklist records the previous release. For the 0.2.0 development build, use the local build command below with an empty destination and verify all five new artifacts. Run the [two-build checks](regressions.md) from the installed wheel and portable package. The publication workflow is still pinned to the earlier tag.
+
 This is a release candidate. Build and verify it locally before creating a tag. Nothing in the local build scripts publishes anything.
 
 ## Rebuild locally on Windows

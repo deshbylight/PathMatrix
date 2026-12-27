@@ -2,6 +2,16 @@
 
 A CLI can return zero, produce a valid file and still get its name wrong. PathMatrix checks the exit code, the actual directory entry and file content independently. It uses synthetic inputs and runs entirely on the local computer.
 
+## Compare two builds (0.2.0)
+
+Use the same scenario with two trusted executables. For example, replace the paths below with two builds of tar.
+
+```powershell
+pathmatrix check tar --baseline .\old\tar.exe --candidate .\new\tar.exe --report diff.json
+```
+
+Exit 1 blocks a new failure, even when another case was fixed. Exit 2 means the result is unreliable and also blocks CI. Exit 0 means no new failures. For compatible v1 observations saved earlier, use `pathmatrix compare old.json new.json --fail-on regression --json`.
+
 ## Quick start
 
 [Source and examples](https://github.com/deshbylight/PathMatrix) · [Report a compatibility issue](https://github.com/deshbylight/PathMatrix/issues/new/choose) · [Downloads for Windows](https://github.com/deshbylight/PathMatrix/releases/tag/v0.1.0rc1)

@@ -35,6 +35,11 @@ PowerShell commands from this folder, without installation:
 A compare exit code of 0 means agreement even when both runs failed.
 Exit 1 means different outcomes. Exit 2 means no reliable comparison.
 
+To check two trusted tar builds in 0.2.0, substitute your own paths.
+.\runtime\python.exe -I -B -m pathmatrix check tar --baseline .\old\tar.exe --candidate .\new\tar.exe --report diff.json
+Exit 1 means a new failure. Exit 0 allows known failures. Exit 2 blocks
+an unreliable comparison. Only use a new file for the diff.
+
 РУССКИЙ
 
 Распакуйте ZIP целиком в новую папку с правом записи. Устанавливать

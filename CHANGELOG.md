@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Run one scenario against two executables with `check`. Compare individual outcomes, record SHA-256 digests and optional version numbers, and save a path-free JSON diff.
+- Use `compare --fail-on regression` for compatible saved v1 reports. The default still signals changes in either direction. Both commands support `--json`.
+- Run the [Windows regression workflow](docs/regressions.md) on two Windows images. Check two CPython versions by default or select a curl comparison manually.
+
 ## 0.1.0rc1
 
 - Run `diagnose tar` or `diagnose ffmpeg` on a second Windows computer. Each diagnostic uses the fixed built-in cases twice and writes a new local report.

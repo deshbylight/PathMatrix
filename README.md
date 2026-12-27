@@ -10,6 +10,18 @@ FAIL         #1 tar-output-macron  wrong_name
   expected 'Ā.tar'  found 'A.tar'  exit 0  valid content: True
 ```
 
+## Compare two builds in CI
+
+**0.2.0 development version.** From this checkout with Python 3.11+, point PathMatrix at two trusted builds of the same program. Replace the paths below with your own.
+
+```powershell
+python pm.py check tar --baseline .\old\tar.exe --candidate .\new\tar.exe --report diff.json
+```
+
+Exit **1** means a passing case broke. Fixes cannot cancel regressions. Exit **2** means the result is unreliable. Both block CI. Exit **0** allows existing failures. The published 0.1.0rc1 package only supports the earlier report comparison.
+
+[Run the curl example and set up CI](docs/regressions.md) · [See the Windows jobs that caught a filename regression](https://github.com/deshbylight/PathMatrix/actions/runs/52075682896)
+
 ## Try it on Windows
 
 In PowerShell with Python 3.11+ and a fresh virtual environment, install the [release candidate from PyPI](https://pypi.org/project/pathmatrix/0.1.0rc1/) and try the same two cases.

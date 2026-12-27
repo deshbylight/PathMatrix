@@ -10,11 +10,14 @@
 | `pathmatrix plan CONFIG [--case ID] [--repeat N]` | Resolve local programs, show argument templates and list cases without launching the commands. |
 | `pathmatrix run CONFIG [--case ID] [--repeat N] [--report NEW.json]` | Run all cases or a selected one with the corresponding ASCII control. |
 | `pathmatrix replay CONFIG --case ID [--repeat N] [--report NEW.json]` | Select a case from the current configuration. No report is executed. |
-| `pathmatrix compare BEFORE.json AFTER.json` | Compare matching, nonredacted v1 observations offline. No binaries are launched. |
+| `pathmatrix check CONFIG --baseline OLD.exe --candidate NEW.exe [--case ID] [--repeat N] [--report NEW.json] [--json]` | Run the same matrix twice per build by default. Exit 1 for any new failure, 2 for an unreliable comparison. |
+| `pathmatrix compare BEFORE.json AFTER.json [--fail-on change\|regression] [--json]` | Compare matching, nonredacted v1 observations offline. No binaries are launched. |
+
+See [regression checks](regressions.md) for examples, report fields and the CI workflow. `compare --fail-on regression` requires consistent repeats within each input and only signals a change with exit 1 if at least one case went from PASS to FAIL. The following describes the default `--fail-on change` behavior.
 
 `compare` pairs rows by scenario, changed component, stem and repetition. It checks matching expected names and compares the status, reason, exit code, observed name, exact match and content result. Durations are ignored. Metadata changes are reported separately and never used to infer distinct machines. It displays up to 20 changes and counts all differences. Inputs must be regular files up to 8 MiB each. The command returns 0 for unchanged outcomes even when both sets include failures, 1 for changes in either direction and 2 for unreadable, malformed, incompatible, redacted, inconclusive or errored reports. A comparison of the same selected subset is valid if the controls are present. The tool cannot infer cases absent from both reports.
 
-`CONFIG` means `ffmpeg`, `tar` or a local TOML filename. Run `plan` to see available IDs. For a selected ASCII control only that case runs. Repeats range from 1 to 20, default 1. Use a new report file in an existing directory.
+`CONFIG` means `ffmpeg`, `tar` or a local TOML filename. Run `plan` to see available IDs. For a selected ASCII control only that case runs. Repeats range from 1 to 20. The default is 1 for `plan`, `run` and `replay`, and 2 for `check`. Use a new report file in an existing directory.
 
 ## Cross-computer diagnostics
 

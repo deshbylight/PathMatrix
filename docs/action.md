@@ -2,9 +2,21 @@
 
 Use this [composite Action](../action.yml) on a Windows runner with PowerShell 7 (`pwsh`) and Python 3.11+ available as `python`. It imports the source at the pinned revision in isolated mode. There is no pip install, package registry lookup or implicit artifact upload.
 
+## Try it in an empty repository
+
+Compare Python's `tarfile` command in two real releases without preparing your own builds. The example creates the test configuration on the runner. It needs no project checkout, custom secrets or artifact uploads.
+
+1. Copy [try-pathmatrix.yml](../.github/workflows/try-pathmatrix.yml) to `.github/workflows/try-pathmatrix.yml` on the default branch of a test repository with GitHub Actions enabled.
+2. Open **Actions → Try PathMatrix on Windows → Run workflow** and select that branch.
+3. Open the job summary. Expect 28 comparisons across seven names, two path positions and two repetitions. The result shows whether any check that passed on Python 3.11 broke on Python 3.14.
+
+To see a known failure, open the [tagged Action test](https://github.com/deshbylight/PathMatrix/actions/runs/52079803128). It checks the response to a real filename mismatch. The demo workflow above lets failures block the job.
+
+Testing your own CLI? Start with a [small scenario](reference.md#toml-v1) or use the `tar` and `ffmpeg` presets. [Tell us what happened](https://github.com/deshbylight/PathMatrix/issues/new?template=ci-feedback.yml) if you tried it in a real project.
+
 ## Compare two executables
 
-This complete workflow assumes the job has two trusted versions at the indicated paths. Prepare the executables and their dependencies in your own build steps or replace the paths. The current directory is the caller's workspace. The Action below is pinned to the [tested implementation](https://github.com/deshbylight/PathMatrix/commit/1a27147705b2db81d313a686a51c4cbdc795a6d2). After the release, `deshbylight/PathMatrix@v0.2.0` will be available too.
+This complete workflow assumes the job has two trusted versions at the indicated paths. Prepare the executables and their dependencies in your own build steps or replace the paths. The current directory is the caller's workspace. The Action below is pinned to the [tested implementation](https://github.com/deshbylight/PathMatrix/commit/903ffaafd8fdf1abb6b77a580694ccf69fd7c5b2). This is the commit for [v0.2.0](https://github.com/deshbylight/PathMatrix/releases/tag/v0.2.0).
 
 ```yaml
 name: Windows filename checks
@@ -24,7 +36,7 @@ jobs:
       # Prepare the trusted builds here.
       - name: Check tar upgrade
         id: paths
-        uses: deshbylight/PathMatrix@1a27147705b2db81d313a686a51c4cbdc795a6d2
+        uses: deshbylight/PathMatrix@903ffaafd8fdf1abb6b77a580694ccf69fd7c5b2
         with:
           scenario: tar
           baseline: .\old\tar.exe
@@ -48,7 +60,7 @@ Use this step in place of the live comparison. Provide a compatible pair of nonr
 ```yaml
 - name: Compare saved PathMatrix reports
   id: paths
-  uses: deshbylight/PathMatrix@1a27147705b2db81d313a686a51c4cbdc795a6d2
+  uses: deshbylight/PathMatrix@903ffaafd8fdf1abb6b77a580694ccf69fd7c5b2
   with:
     before-report: baseline.json
     after-report: candidate.json
@@ -76,6 +88,6 @@ Only run trusted executables and configurations. Use a disposable runner with mi
 
 ## Verification
 
-A [consumer test](https://github.com/deshbylight/PathMatrix/actions/runs/52078232572) loaded the Action by full SHA, with the caller's files in a subdirectory containing spaces. It verified eight new failures with the candidate curl build, eight fixes with the pair reversed, an absent executable and an offline comparison. The harness explicitly expects failures in two steps and checks their actual outcomes and outputs. The normal live check in [the project workflow](../.github/workflows/regression.yml) propagates the exit code.
+A [Windows consumer test](https://github.com/deshbylight/PathMatrix/actions/runs/52079803128) loaded the Action by its `v0.2.0` tag, with the caller's files in a subdirectory containing spaces. It verified eight new failures with the candidate curl build, eight fixes with the pair reversed, an absent executable and an offline comparison. The harness explicitly expects failures in two steps and checks their actual outcomes and outputs. The normal live check in [the project workflow](../.github/workflows/regression.yml) propagates the exit code.
 
 See [comparison rules](regressions.md) and [the controlled curl experiment](curl-windows.md).

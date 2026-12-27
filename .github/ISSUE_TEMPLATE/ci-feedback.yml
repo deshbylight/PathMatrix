@@ -1,0 +1,36 @@
+name: Build comparison feedback
+description: Tell us how a Windows CLI upgrade went with PathMatrix check or the GitHub Action.
+title: "[Build comparison] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. A few lines are enough. Skip private names, logs, local paths and credentials.
+        Report security problems privately as described in SECURITY.md.
+  - type: input
+    id: builds
+    attributes:
+      label: What did you compare?
+      description: Include versions or build options if public. A generic name is fine for private tools.
+      placeholder: A Windows archiver, from 2.4 to 2.5
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: How did you try it?
+      options:
+        - GitHub Action in a project workflow
+        - Command line or another CI service
+        - PathMatrix example only
+        - Could not set it up
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: How did the result affect your decision?
+      description: Share a case ID, counts, or where you got stuck. If you kept the check in CI, a public workflow or pull request link is welcome.
+      placeholder: Both builds passed. We added the check to our Windows release job.
+    validations:
+      required: true

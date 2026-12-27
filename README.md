@@ -1,8 +1,19 @@
 # PathMatrix
 
-**Catch Windows command-line tools that write a file under the wrong name, even when they exit successfully.** PathMatrix checks the exit code, the actual directory entry and the file contents separately.
+**Catch Windows CLI tools that write the wrong filename and still exit 0.** PathMatrix checks the exit code, the name on disk and the file contents separately. Use it to compare two builds in CI or reproduce a bug on another PC.
 
-On a Windows machine with bsdtar 3.8.9, the requested archive was `Ā.tar`. Here is what [the test found](docs/cases/tar.md).
+[Install from PyPI](https://pypi.org/project/pathmatrix/0.2.0/) · [Portable Windows kit](https://github.com/deshbylight/PathMatrix/releases/tag/v0.2.0) · [Try the GitHub Action](docs/action.md#try-it-in-an-empty-repository) · [Why curl wrote A.txt](docs/curl-windows.md)
+
+## Try it on Windows
+
+Run these two commands in PowerShell with Python 3.11+ and Windows tar. A fresh virtual environment is recommended.
+
+```powershell
+python -m pip install "pathmatrix==0.2.0"
+python -m pathmatrix replay tar --case tar-output-macron
+```
+
+On [Windows with bsdtar 3.8.9](docs/cases/tar.md) and system code page 1251, we asked for `Ā.tar` and got `A.tar`. The archive contained the right bytes.
 
 ```text
 PASS         #1 tar-output-ascii  ok
@@ -10,12 +21,29 @@ FAIL         #1 tar-output-macron  wrong_name
   expected 'Ā.tar'  found 'A.tar'  exit 0  valid content: True
 ```
 
+Here `exit 0` belongs to tar. PathMatrix exits **1** for the mismatch. Two passes mean your build preserved both names. Exit **2** means the test could not give a reliable answer. The check uses synthetic files and uploads nothing.
+
+**What did your machine write?** [Share the two case results](https://github.com/deshbylight/PathMatrix/issues/new?template=windows-report.yml) if you like. A pass on a UTF-8 system is especially useful. Leave out paths and raw logs.
+
+<details>
+<summary>Need a clean Python environment?</summary>
+
+Run `python -m venv .venv` in an empty directory. Use `.\.venv\Scripts\python.exe` in place of `python` in the commands here.
+
+</details>
+
+**No Python installed?** In [GitHub Releases](https://github.com/deshbylight/PathMatrix/releases), choose a Windows x64 ZIP, check its digest against `SHA256SUMS.txt` for that version, extract the whole archive and read `START.txt`. Run `Diagnose-Tar.cmd` to run the full diagnostic. The kit is unsigned.
+
+[Downloads including pathmatrix.pyz](https://github.com/deshbylight/PathMatrix/releases) · [Quick start in Russian](START-RU.md)
+
 ## Compare two builds in CI
 
-On a Windows runner with Python 3.11+ and two trusted executables, add the [PathMatrix Action](docs/action.md) to your job. Replace these paths with the builds you want to compare.
+**Start with a working example.** [Copy one workflow](docs/action.md#try-it-in-an-empty-repository) to compare Python 3.11 and 3.14 on a Windows runner. It needs no project checkout or test binaries of your own.
+
+If your job already has Python 3.11+ and two trusted executables, replace these paths with the builds you want to compare.
 
 ```yaml
-- uses: deshbylight/PathMatrix@1a27147705b2db81d313a686a51c4cbdc795a6d2
+- uses: deshbylight/PathMatrix@v0.2.0
   with:
     scenario: tar
     baseline: .\old\tar.exe
@@ -23,39 +51,17 @@ On a Windows runner with Python 3.11+ and two trusted executables, add the [Path
     report: diff.json
 ```
 
-The same check works locally in a 0.2.0 checkout with Python 3.11+.
+The same check works locally after the PyPI install above.
 
 ```powershell
-python pm.py check tar --baseline .\old\tar.exe --candidate .\new\tar.exe --report diff.json
+python -m pathmatrix check tar --baseline .\old\tar.exe --candidate .\new\tar.exe --report diff.json
 ```
 
-Exit **1** means a passing case broke. Fixes cannot cancel regressions. Exit **2** means the result is unreliable. Both block CI. Exit **0** allows existing failures. Version 0.1.0rc1 only supports the earlier report comparison.
+Exit **1** means a passing case broke. Fixes cannot cancel regressions. Exit **2** means the result is unreliable. Both block CI. Exit **0** allows existing failures. [Pin the Action to a commit and save the diff](docs/action.md#compare-two-executables).
 
-**Real example.** Two builds of curl 8.24.0 differed only in `ENABLE_UNICODE`. With Unicode disabled, four output names changed even though each transfer returned zero. [Read the investigation](docs/curl-windows.md) or inspect the [consumer workflow](https://github.com/deshbylight/PathMatrix/actions/runs/52078232572).
+**What can a regression look like?** We built curl 8.24.0 twice, changing only `ENABLE_UNICODE`. With Unicode disabled, four output names changed even though each transfer returned zero. [Read the controlled experiment](docs/curl-windows.md). A [separate Windows test of the released Action](https://github.com/deshbylight/PathMatrix/actions/runs/52079803128) compared two curl distributions.
 
-[Run the curl example and set up CI](docs/regressions.md) · [See the Windows jobs that caught a filename regression](https://github.com/deshbylight/PathMatrix/actions/runs/52075682896)
-
-## Try it on Windows
-
-In PowerShell with Python 3.11+ and a fresh virtual environment, run from this checkout to try the two tar cases. For the published package, see [PyPI](https://pypi.org/project/pathmatrix/).
-
-```powershell
-python -m pip install .
-python -m pathmatrix replay tar --case tar-output-macron
-```
-
-The `exit 0` above belongs to tar. PathMatrix returns 1 for the detected mismatch. A passing result is useful too. Your build may preserve the name. The test generates a synthetic file, uses the Windows system archiver and uploads nothing.
-
-<details>
-<summary>Need a clean Python environment?</summary>
-
-In the checkout, run `python -m venv .venv`. Use `.\.venv\Scripts\python.exe` in place of `python` in the commands here. You can also use a [portable kit](https://github.com/deshbylight/PathMatrix/releases) without setting up Python.
-
-</details>
-
-**No Python installed?** In [GitHub Releases](https://github.com/deshbylight/PathMatrix/releases), choose a Windows x64 ZIP, check its digest against `SHA256SUMS.txt` for that version, extract the whole archive and read `START.txt`. Run `Diagnose-Tar.cmd` to run the full diagnostic. The kit is unsigned.
-
-[Downloads including pathmatrix.pyz](https://github.com/deshbylight/PathMatrix/releases) · [Quick start in Russian](START-RU.md)
+[Run the curl comparison](docs/regressions.md) · [Tell us how a build comparison went](https://github.com/deshbylight/PathMatrix/issues/new?template=ci-feedback.yml)
 
 ## Compare two computers
 
@@ -93,7 +99,7 @@ python -m pathmatrix compare local.json tar-windows-2022-x64.json
 
 [Windows tests on Python 3.11–3.14](https://github.com/deshbylight/PathMatrix/actions/workflows/test.yml) · [Four hosted diagnostics](https://github.com/deshbylight/PathMatrix/actions/runs/52069617528) · [Direct check without PathMatrix](docs/cases/tar.md#independent-check)
 
-These results come from project-run tests. We have no confirmed external deployments yet. Does your Windows build preserve `Ā.tar`? A passing result, especially on a different system code page, is as useful as a failure.
+These results come from project-run tests. We have no confirmed external deployments yet. If you have tried the check in your project, [share a result or a public CI link](https://github.com/deshbylight/PathMatrix/issues/new?template=ci-feedback.yml). Setup problems are useful feedback too.
 
 [Share a short Windows result](https://github.com/deshbylight/PathMatrix/issues/new?template=windows-report.yml) · [What to include](docs/reporting.md) · [Contribute a test](CONTRIBUTING.md)
 

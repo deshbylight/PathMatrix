@@ -1,0 +1,51 @@
+name: Try PathMatrix on Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: baseline
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: candidate
+        with:
+          python-version: '3.14'
+      - name: Describe a Python command that creates an archive
+        shell: pwsh
+        run: |
+          @'
+          version = 1
+          values = ["report", "my report", "café", "отчёт", "你好", "test_🎬", "Ā"]
+
+          [[scenarios]]
+          name = "tarfile"
+          program = "python"
+          args = ["-I", "-B", "-m", "tarfile", "-c", "{output}", "sample.txt"]
+          suffix = ".tar"
+          fixture = true
+          check = "tar"
+          '@ | Set-Content -Encoding utf8 -LiteralPath tarfile.toml
+      - name: Compare tarfile in Python 3.11 and 3.14
+        id: paths
+        uses: deshbylight/PathMatrix@v0.2.0
+        with:
+          scenario: tarfile.toml
+          baseline: ${{ steps.baseline.outputs.python-path }}
+          candidate: ${{ steps.candidate.outputs.python-path }}
+      - name: Show the comparison counts in the log
+        if: always()
+        shell: pwsh
+        env:
+          STATUS: ${{ steps.paths.outputs.status }}
+          TOTAL: ${{ steps.paths.outputs.total }}
+          REGRESSIONS: ${{ steps.paths.outputs.regressions }}
+          FIXES: ${{ steps.paths.outputs.fixes }}
+        run: |
+          Write-Host "$env:STATUS | comparisons $env:TOTAL | regressions $env:REGRESSIONS | fixes $env:FIXES"
+          if ($env:TOTAL -ne '28') { throw 'Expected 28 paired observations' }

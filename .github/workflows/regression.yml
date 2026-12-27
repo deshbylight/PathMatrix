@@ -31,12 +31,34 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'A fix was blocked' }
       - name: Create a synthetic file and a local-only curl scenario
         run: python tools/prepare_curl.py local-curl
+      - name: Fetch and verify the official curl x64 candidate
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'curl-candidate.zip'
+          $url = 'https://curl.se/windows/dl-8.24.0_4/curl-8.24.0_4-win64-mingw.zip'
+          $expected = '0dde57adcdb805c3eb0a1200d944527c19c16bddc84c5465ce3efdad7b4e4064'
+          Invoke-WebRequest -Uri $url -OutFile $archive -TimeoutSec 90
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $expected) {
+            throw 'Unexpected curl archive digest'
+          }
+          $zip = [IO.Compression.ZipFile]::OpenRead($archive)
+          try {
+            $exe = $zip.GetEntry('curl-8.24.0_4-win64-mingw/bin/curl.exe')
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($exe, (Join-Path $env:RUNNER_TEMP 'curl.exe'))
+          } finally {
+            $zip.Dispose()
+          }
       - name: Fail on new filename or content failures
         shell: pwsh
         run: |
           $PSNativeCommandUseErrorActionPreference = $false
-          $before = Join-Path $env:ProgramFiles 'Git\mingw64\bin\curl.exe'
-          $after = Join-Path $env:SystemRoot 'System32\curl.exe'
+          $before = Join-Path $env:SystemRoot 'System32\curl.exe'
+          $after = Join-Path $env:RUNNER_TEMP 'curl.exe'
+          foreach ($exe in @($before, $after)) {
+            if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'Required curl executable missing' }
+            & $exe -q --version
+            if ($LASTEXITCODE -ne 0) { throw 'Could not identify curl build' }
+          }
           python -m pathmatrix check local-curl/curl.toml --baseline $before --candidate $after --report diff.json
           exit $LASTEXITCODE
       - name: Show the comparison even if the gate blocks
@@ -49,7 +71,7 @@ jobs:
           if ($null -eq $s) {
             "Inconclusive. See the failed step for the reason." >> $env:GITHUB_STEP_SUMMARY
           } else {
-            "Git curl $($diff.baseline.file_version) → system curl $($diff.candidate.file_version)" >> $env:GITHUB_STEP_SUMMARY
+            "Windows curl $($diff.baseline.file_version) → curl for Windows 8.24.0" >> $env:GITHUB_STEP_SUMMARY
             "Observations $($s.total) · Regressions $($s.regressions) · Fixes $($s.fixes) · Existing failures $($s.existing_failures) · Changed failures $($s.changed_failures)" >> $env:GITHUB_STEP_SUMMARY
           }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
